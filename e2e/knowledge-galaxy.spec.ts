@@ -427,6 +427,30 @@ test("keeps mobile controls reachable without blocking the scene", async ({ page
   expect(briefBox!.x + briefBox!.width).toBeLessThanOrEqual(viewport!.width - 12);
   expect(briefBox!.height).toBeLessThanOrEqual(viewport!.height * 0.34);
   expect(briefBox!.y + briefBox!.height).toBeLessThanOrEqual(dockBox!.y - 8);
+  await expect(page.getByTestId("mobile-learning-details")).toBeHidden();
+
+  await page.getByLabel("Open learning details").click();
+  await expect(page.getByTestId("immersive-brief")).toHaveAttribute("data-expanded", "true");
+  await expect(page.getByTestId("mobile-learning-details")).toBeVisible();
+  await expect(page.getByTestId("mobile-learning-details").getByText("Why it matters")).toBeVisible();
+  await expect(page.getByTestId("mobile-learning-details").getByText("Resources")).toBeVisible();
+  await expect(page.getByTestId("mobile-learning-details").getByRole("link").first()).toBeVisible();
+
+  const expandedBriefBox = await page.getByTestId("immersive-brief").boundingBox();
+  expect(expandedBriefBox).not.toBeNull();
+  expect(expandedBriefBox!.x).toBeGreaterThanOrEqual(12);
+  expect(expandedBriefBox!.x + expandedBriefBox!.width).toBeLessThanOrEqual(viewport!.width - 12);
+  expect(expandedBriefBox!.height).toBeLessThanOrEqual(viewport!.height * 0.64);
+  expect(expandedBriefBox!.y + expandedBriefBox!.height).toBeLessThanOrEqual(dockBox!.y - 8);
+
+  await page.getByTestId("mobile-learning-details").evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(page.getByTestId("mobile-learning-details").getByText("Resources")).toBeVisible();
+
+  await page.getByLabel("Collapse learning details").click();
+  await expect(page.getByTestId("immersive-brief")).toHaveAttribute("data-expanded", "false");
+  await expect(page.getByTestId("mobile-learning-details")).toBeHidden();
 
   const sceneHit = await page.evaluate(() => {
     const element = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.46);
