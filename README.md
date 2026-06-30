@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Knowledge Galaxy
 
-## Getting Started
+A 3D-first AI learning galaxy. Each point is a concept, tool, or system pattern; selecting a point opens a compact learning card with curated courses, docs, blogs, neighbors, and progress controls.
 
-First, run the development server:
+Repository: https://github.com/wp-a/ai-knowledge-galaxy
+
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To preview the same static export shape used by tests and deployment:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run preview:static
+```
 
-## Learn More
+Open `http://127.0.0.1:3001`.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run validate:graph
+npm run lint
+npm run typecheck
+npm run test
+npm run e2e
+npm run build
+npm run preview:static
+npm run deploy:hexo
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Content
 
-## Deploy on Vercel
+Knowledge data lives in:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `content/ai-knowledge.nodes.ts`
+- `content/ai-knowledge.edges.ts`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Every non-starter node should include durable learning resources. Run `npm run validate:graph` after editing graph data.
+
+Resource quality is enforced in code:
+
+- Every resource needs `qualityTier`, `qualityScore`, `reviewedAt`, `qualityReason`, and `topics`.
+- `qualityScore` must be at least `8.0`.
+- `topics` must include the owning node cluster or node id, so unrelated links cannot be attached accidentally.
+
+See `docs/content-guidelines.md` before changing graph content. Use the GitHub content correction issue template when a node, edge, or resource is wrong.
+
+In-app resource reports open GitHub issues at https://github.com/wp-a/ai-knowledge-galaxy/issues.
+
+## Blog Deployment
+
+`npm run deploy:hexo` exports the app as static files under `/galaxy/` and syncs the result into `/Users/wangpeng/博客/Hexo_Blog_Source/source/galaxy/`. The Hexo blog then deploys it with the rest of `wp-a.github.io`.
+
+Use `NEXT_PUBLIC_BASE_PATH=/galaxy` when building for the blog subpage. Local development keeps the app at `/`.
+
+## Interface
+
+- 3D knowledge universe: orbit, pan, zoom, hover, select, and fly to nodes.
+- 2D minimap: readable orientation layer for the 3D coordinates.
+- Inspector: summary, why it matters, outcomes, resources, and neighboring concepts.
+- Search: finds both nodes and resources.
+- Progress: bookmarks and learning state persist locally.

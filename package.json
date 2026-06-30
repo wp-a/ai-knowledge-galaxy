@@ -1,26 +1,68 @@
 {
-  "name": "ai-knowledge-cloud",
+  "name": "ai-knowledge-galaxy",
   "version": "0.1.0",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wp-a/ai-knowledge-galaxy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wp-a/ai-knowledge-galaxy/issues"
+  },
+  "homepage": "https://github.com/wp-a/ai-knowledge-galaxy#readme",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "preview:static": "python3 -m http.server 3001 --directory out",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "validate:graph": "tsx scripts/validate-graph.ts",
+    "build:hexo": "NEXT_PUBLIC_BASE_PATH=/galaxy next build",
+    "deploy:hexo": "npm run build:hexo && tsx scripts/sync-hexo-galaxy.ts"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
+    "@react-three/postprocessing": "^3.0.4",
+    "clsx": "^2.1.1",
+    "d3-force-3d": "^3.0.6",
+    "fuse.js": "^7.4.2",
+    "graphology": "^0.26.0",
+    "lucide-react": "^1.22.0",
+    "motion": "^12.42.0",
     "next": "16.2.9",
+    "postprocessing": "^6.39.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "tailwind-merge": "^3.6.0",
+    "three": "^0.185.0",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.185.0",
+    "@vitejs/plugin-react": "^6.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "jsdom": "^29.1.1",
+    "playwright": "^1.61.1",
+    "pngjs": "^7.0.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.22.4",
+    "typescript": "^5",
+    "vitest": "^4.1.9"
   }
 }

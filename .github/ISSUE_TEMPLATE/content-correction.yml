@@ -1,0 +1,52 @@
+name: Content correction
+description: Report an inaccurate node, edge, or learning resource.
+title: "[Content]: "
+labels: ["content", "needs-review"]
+body:
+  - type: input
+    id: node
+    attributes:
+      label: Node id or title
+      description: Which knowledge point is affected?
+      placeholder: hallucination
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Issue type
+      options:
+        - Wrong or weak resource
+        - Resource does not match node
+        - Incorrect summary
+        - Incorrect edge or neighbor
+        - Missing important resource
+        - Outdated resource
+    validations:
+      required: true
+  - type: input
+    id: resource
+    attributes:
+      label: Resource URL or edge id
+      description: Paste the link or edge id if the problem is specific.
+      placeholder: https://docs.pytorch.org/tutorials/
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: Explain the mismatch or inaccuracy.
+      placeholder: This PyTorch tutorial is attached to Hallucination, but it teaches framework usage rather than evaluation failure modes.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested fix
+      description: Add a better resource, corrected edge, or wording if you have one.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Review checks
+      options:
+        - label: I checked that the suggested resource directly teaches the affected node.
+        - label: I included enough context for a maintainer to verify the correction.

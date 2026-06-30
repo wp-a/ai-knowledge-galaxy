@@ -1,0 +1,68 @@
+"use client";
+
+import { Crosshair, Map, RotateCcw } from "lucide-react";
+import { IconButton } from "@/components/ui/IconButton";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Slider } from "@/components/ui/Slider";
+import { t } from "@/lib/i18n/dictionary";
+import { useGraphStore } from "@/stores/graphStore";
+import { useLocaleStore } from "@/stores/localeStore";
+
+export function SceneControls() {
+  const minEdgeWeight = useGraphStore((state) => state.minEdgeWeight);
+  const setMinEdgeWeight = useGraphStore((state) => state.setMinEdgeWeight);
+  const neighborDepth = useGraphStore((state) => state.neighborDepth);
+  const setNeighborDepth = useGraphStore((state) => state.setNeighborDepth);
+  const labelDensity = useGraphStore((state) => state.labelDensity);
+  const setLabelDensity = useGraphStore((state) => state.setLabelDensity);
+  const cameraMode = useGraphStore((state) => state.cameraMode);
+  const setCameraMode = useGraphStore((state) => state.setCameraMode);
+  const minimapOpen = useGraphStore((state) => state.minimapOpen);
+  const toggleMinimap = useGraphStore((state) => state.toggleMinimap);
+  const immersiveMode = useGraphStore((state) => state.immersiveMode);
+  const clearFocus = useGraphStore((state) => state.clearFocus);
+  const selectNode = useGraphStore((state) => state.selectNode);
+  const locale = useLocaleStore((state) => state.locale);
+  const text = t(locale);
+
+  return (
+    <div data-testid="control-dock" className="premium-panel flex w-full flex-wrap items-center justify-center gap-3 border-[rgba(40,214,255,0.28)] bg-[rgba(1,3,11,0.38)] p-2 shadow-[0_0_50px_rgba(40,114,255,0.12)]">
+      {!immersiveMode && (
+        <>
+          <Slider label={text.relation} min={0.2} max={0.95} step={0.01} value={minEdgeWeight} onChange={setMinEdgeWeight} />
+          <SegmentedControl
+            label={text.depth}
+            value={String(neighborDepth)}
+            options={[
+              { value: "1", label: "1" },
+              { value: "2", label: "2" },
+            ]}
+            onChange={(value) => setNeighborDepth(value === "1" ? 1 : 2)}
+          />
+          <SegmentedControl
+            label={text.labels}
+            value={labelDensity}
+            options={[
+              { value: "quiet", label: text.quiet },
+              { value: "balanced", label: text.clear },
+              { value: "dense", label: text.dense },
+            ]}
+            onChange={setLabelDensity}
+          />
+          <SegmentedControl
+            label={text.camera}
+            value={cameraMode}
+            options={[
+              { value: "orbit", label: text.orbit },
+              { value: "fly", label: text.fly },
+            ]}
+            onChange={setCameraMode}
+          />
+        </>
+      )}
+      <IconButton label={text.toggleMinimap} icon={<Map className="h-4 w-4" />} pressed={minimapOpen} onClick={toggleMinimap} />
+      <IconButton label={text.resetCamera} icon={<RotateCcw className="h-4 w-4" />} onClick={clearFocus} />
+      <IconButton label={text.focusRag} icon={<Crosshair className="h-4 w-4" />} onClick={() => selectNode("rag")} />
+    </div>
+  );
+}
