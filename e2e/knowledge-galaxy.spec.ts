@@ -21,11 +21,11 @@ function changedPixels(before: PNG, after: PNG) {
   return changed;
 }
 
-async function expectCanvasReady(page: Page) {
+async function expectCanvasReady(page: Page, minWidth = 900, minHeight = 500) {
   const canvas = page.locator("canvas").first();
   await expect(canvas).toBeVisible();
 
-  await page.waitForFunction(() => {
+  await page.waitForFunction(([expectedWidth, expectedHeight]) => {
     const activeCanvas = document.querySelector("canvas");
 
     if (!activeCanvas) {
@@ -34,12 +34,12 @@ async function expectCanvasReady(page: Page) {
 
     const bounds = activeCanvas.getBoundingClientRect();
 
-    return bounds.width > 900 && bounds.height > 500;
-  });
+    return bounds.width > expectedWidth && bounds.height > expectedHeight;
+  }, [minWidth, minHeight]);
 
   const box = await canvas.boundingBox();
-  expect(box?.width).toBeGreaterThan(900);
-  expect(box?.height).toBeGreaterThan(500);
+  expect(box?.width).toBeGreaterThan(minWidth);
+  expect(box?.height).toBeGreaterThan(minHeight);
 
   const screenshot = await canvas.screenshot();
   const png = PNG.sync.read(screenshot);
@@ -71,8 +71,30 @@ async function selectSearchResult(page: Page, placeholder: string, query: string
   await page.locator(`[aria-label="${resultsLabel}"]`).getByRole("button", { name }).first().click();
 }
 
+async function clickImmersiveButton(page: Page, name: string) {
+  const headerButton = page.getByTestId("cockpit-header").getByRole("button", { name });
+
+  if (await headerButton.isVisible()) {
+    await headerButton.click();
+    return;
+  }
+
+  await page.getByTestId("control-dock").getByRole("button", { name }).click();
+}
+
+async function expectImmersiveButtonVisible(page: Page, name: string) {
+  const headerButton = page.getByTestId("cockpit-header").getByRole("button", { name });
+
+  if (await headerButton.isVisible()) {
+    await expect(headerButton).toBeVisible();
+    return;
+  }
+
+  await expect(page.getByTestId("control-dock").getByRole("button", { name })).toBeVisible();
+}
+
 async function exitImmersiveMode(page: Page) {
-  await page.getByLabel("Exit immersive mode").click();
+  await clickImmersiveButton(page, "Exit immersive mode");
 }
 
 test("loads 3d knowledge universe and selects a searched node", async ({ page }) => {
@@ -142,9 +164,9 @@ test("switches the interface and search into Chinese", async ({ page }) => {
 
   await expect(page.getByText("AI 知识星系")).toBeVisible();
   await expect(page.getByPlaceholder("搜索概念、工具、课程")).toBeVisible();
-  await expect(page.getByLabel("退出沉浸模式")).toBeVisible();
+  await expectImmersiveButtonVisible(page, "退出沉浸模式");
 
-  await page.getByLabel("退出沉浸模式").click();
+  await clickImmersiveButton(page, "退出沉浸模式");
   const inspector = page.locator('[data-testid="node-inspector"]:visible').first();
   await expect(inspector.getByRole("heading", { name: "为什么重要" })).toBeVisible();
   await expect(inspector.getByRole("heading", { name: "学习资源" })).toBeVisible();
@@ -251,7 +273,7 @@ test("toggles an immersive 3d exploration mode", async ({ page }) => {
   await expect(page.getByTestId("cluster-rail")).toBeVisible();
   await expect(page.locator('[data-testid="node-inspector"]:visible')).toHaveCount(1);
 
-  await page.getByLabel("Enter immersive mode").click();
+  await clickImmersiveButton(page, "Enter immersive mode");
   await expect(page.getByTestId("cluster-rail")).toBeHidden();
   await expect(page.getByTestId("immersive-brief")).toBeVisible();
 });
@@ -368,6 +390,70 @@ test("search results stay compact and above scene labels", async ({ page }) => {
 
   expect(topElement?.tag).not.toBe("CANVAS");
   expect(topElement?.insideResults).toBe(true);
+});
+
+test("keeps mobile controls reachable without blocking the scene", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expectCanvasReady(page, 360, 700);
+
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+
+  const headerBox = await page.getByTestId("cockpit-header").boundingBox();
+  const searchBox = await page.getByPlaceholder("Search concepts, tools, courses").boundingBox();
+  const chineseButtonBox = await page.getByRole("button", { name: "中" }).boundingBox();
+  const exitButton = page.getByTestId("control-dock").getByLabel("Exit immersive mode");
+  const exitButtonBox = await exitButton.boundingBox();
+
+  expect(headerBox).not.toBeNull();
+  expect(searchBox).not.toBeNull();
+  expect(chineseButtonBox).not.toBeNull();
+  expect(exitButtonBox).not.toBeNull();
+  expect(headerBox!.x).toBeGreaterThanOrEqual(0);
+  expect(headerBox!.x + headerBox!.width).toBeLessThanOrEqual(viewport!.width);
+  expect(searchBox!.width).toBeGreaterThan(120);
+  expect(searchBox!.x + searchBox!.width).toBeLessThanOrEqual(chineseButtonBox!.x);
+  expect(chineseButtonBox!.x + chineseButtonBox!.width).toBeLessThanOrEqual(viewport!.width);
+  expect(chineseButtonBox!.height).toBeGreaterThanOrEqual(44);
+  expect(exitButtonBox!.width).toBeGreaterThanOrEqual(44);
+  expect(exitButtonBox!.height).toBeGreaterThanOrEqual(44);
+
+  const dockBox = await page.getByTestId("control-dock").boundingBox();
+  const briefBox = await page.getByTestId("immersive-brief").boundingBox();
+  expect(dockBox).not.toBeNull();
+  expect(briefBox).not.toBeNull();
+  expect(briefBox!.x).toBeGreaterThanOrEqual(12);
+  expect(briefBox!.x + briefBox!.width).toBeLessThanOrEqual(viewport!.width - 12);
+  expect(briefBox!.height).toBeLessThanOrEqual(viewport!.height * 0.34);
+  expect(briefBox!.y + briefBox!.height).toBeLessThanOrEqual(dockBox!.y - 8);
+
+  const sceneHit = await page.evaluate(() => {
+    const element = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.46);
+
+    return {
+      tag: element?.tagName,
+      insideBrief: Boolean(element?.closest('[data-testid="immersive-brief"]')),
+      insideDock: Boolean(element?.closest('[data-testid="control-dock"]')),
+    };
+  });
+
+  expect(sceneHit.insideBrief).toBe(false);
+  expect(sceneHit.insideDock).toBe(false);
+  expect(sceneHit.tag).not.toBe("INPUT");
+
+  await exitButton.click();
+  await expect(page.locator('[data-testid="node-inspector"]:visible')).toHaveCount(1);
+
+  await page.getByPlaceholder("Search concepts, tools, courses").fill("agent");
+  const results = page.locator('[aria-label="Search results"]');
+  await expect(results).toBeVisible();
+  const resultBox = await results.boundingBox();
+  expect(resultBox).not.toBeNull();
+  expect(resultBox!.x).toBeGreaterThanOrEqual(12);
+  expect(resultBox!.x + resultBox!.width).toBeLessThanOrEqual(viewport!.width - 12);
+  expect(resultBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
+  expect(resultBox!.height).toBeLessThanOrEqual(viewport!.height * 0.5);
 });
 
 test("inspector scrolls to the lower learning content", async ({ page }) => {

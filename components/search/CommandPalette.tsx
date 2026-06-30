@@ -18,7 +18,7 @@ export function CommandPalette() {
   const results = useMemo(() => searchKnowledge(query, locale).slice(0, 7), [locale, query]);
 
   return (
-    <div className="relative w-[min(520px,44vw)] min-w-[320px] max-lg:min-w-[180px] max-lg:flex-1">
+    <div className="relative min-w-0 flex-1 sm:w-[min(520px,44vw)] sm:min-w-[260px] lg:flex-none lg:min-w-[320px]">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
       <input
         value={query}
@@ -37,12 +37,12 @@ export function CommandPalette() {
           }
         }}
         placeholder={text.searchPlaceholder}
-        className="h-10 w-full border border-[var(--line)] bg-[rgba(1,3,11,0.42)] pl-10 pr-3 text-sm text-[var(--text)] shadow-[0_0_34px_rgba(40,214,255,0.08)] outline-none backdrop-blur-xl transition duration-200 placeholder:text-[var(--muted-2)] focus:border-[var(--accent)]/65 focus:bg-[rgba(1,3,11,0.66)] focus:shadow-[0_0_42px_rgba(40,214,255,0.16)]"
+        className="h-11 w-full border border-[var(--line)] bg-[rgba(1,3,11,0.42)] pl-10 pr-3 text-base text-[var(--text)] shadow-[0_0_34px_rgba(40,214,255,0.08)] outline-none backdrop-blur-xl transition duration-200 placeholder:text-[var(--muted-2)] focus:border-[var(--accent)]/65 focus:bg-[rgba(1,3,11,0.66)] focus:shadow-[0_0_42px_rgba(40,214,255,0.16)] sm:h-10 sm:text-sm"
       />
       {open && (
         <div
           aria-label={text.searchResults}
-          className="premium-panel absolute left-0 top-12 z-50 max-h-[340px] w-full overflow-y-auto p-1"
+          className="premium-panel fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+72px)] z-50 max-h-[48dvh] overflow-y-auto p-1 sm:absolute sm:left-0 sm:right-auto sm:top-12 sm:max-h-[340px] sm:w-full"
         >
           {results.map((result, index) => (
             <button

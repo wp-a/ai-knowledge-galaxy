@@ -1,6 +1,6 @@
 "use client";
 
-import { Crosshair, Map, RotateCcw } from "lucide-react";
+import { Crosshair, Expand, Map, Minimize2, RotateCcw } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Slider } from "@/components/ui/Slider";
@@ -20,6 +20,7 @@ export function SceneControls() {
   const minimapOpen = useGraphStore((state) => state.minimapOpen);
   const toggleMinimap = useGraphStore((state) => state.toggleMinimap);
   const immersiveMode = useGraphStore((state) => state.immersiveMode);
+  const toggleImmersiveMode = useGraphStore((state) => state.toggleImmersiveMode);
   const clearFocus = useGraphStore((state) => state.clearFocus);
   const selectNode = useGraphStore((state) => state.selectNode);
   const locale = useLocaleStore((state) => state.locale);
@@ -27,6 +28,13 @@ export function SceneControls() {
 
   return (
     <div data-testid="control-dock" className="premium-panel flex w-full flex-wrap items-center justify-center gap-3 border-[rgba(40,214,255,0.28)] bg-[rgba(1,3,11,0.38)] p-2 shadow-[0_0_50px_rgba(40,114,255,0.12)]">
+      <IconButton
+        label={immersiveMode ? text.exitImmersive : text.enterImmersive}
+        icon={immersiveMode ? <Minimize2 className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+        pressed={immersiveMode}
+        onClick={toggleImmersiveMode}
+        className="sm:hidden"
+      />
       {!immersiveMode && (
         <>
           <Slider label={text.relation} min={0.2} max={0.95} step={0.01} value={minEdgeWeight} onChange={setMinEdgeWeight} />
