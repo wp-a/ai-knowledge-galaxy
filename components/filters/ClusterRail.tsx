@@ -1,8 +1,10 @@
 "use client";
 
 import { PanelLeftClose } from "lucide-react";
+import { useRef } from "react";
 import { nodes } from "@/content/ai-knowledge.nodes";
 import { IconButton } from "@/components/ui/IconButton";
+import { gsap, shouldAnimate, uiMotion, useGSAP } from "@/lib/animation/gsap";
 import { t } from "@/lib/i18n/dictionary";
 import { localizedCluster } from "@/lib/i18n/knowledge";
 import { colorForCluster } from "@/lib/scene/colors";
@@ -19,6 +21,7 @@ type ClusterRailProps = {
 };
 
 export function ClusterRail({ onCollapse }: ClusterRailProps) {
+  const railRef = useRef<HTMLElement>(null);
   const activeClusters = useGraphStore((state) => state.activeClusters);
   const focusedCluster = useGraphStore((state) => state.focusedCluster);
   const clearFocus = useGraphStore((state) => state.clearFocus);
@@ -26,9 +29,24 @@ export function ClusterRail({ onCollapse }: ClusterRailProps) {
   const locale = useLocaleStore((state) => state.locale);
   const text = t(locale);
   const filtering = activeClusters.length > 0;
+  useGSAP(
+    () => {
+      if (!railRef.current || !shouldAnimate()) {
+        return;
+      }
+
+      const items = railRef.current.querySelectorAll("[data-cluster-row]");
+      gsap.fromTo(
+        items,
+        { autoAlpha: 0, x: -12 },
+        { autoAlpha: 1, x: 0, duration: uiMotion.enter, stagger: uiMotion.stagger, ease: uiMotion.ease },
+      );
+    },
+    { scope: railRef, dependencies: [focusedCluster, locale], revertOnUpdate: true },
+  );
 
   return (
-    <aside data-testid="cluster-rail" className="premium-panel flex h-full min-h-0 w-64 flex-col border-l-0 border-t-0 border-b-0 p-3 max-lg:hidden">
+    <aside ref={railRef} data-testid="cluster-rail" className="premium-panel flex h-full min-h-0 w-[282px] flex-col border-l-0 border-t-0 border-b-0 p-4 max-lg:hidden">
       <div className="mb-3 flex shrink-0 items-center gap-2">
         <h2 className="text-micro flex-1 font-medium text-[var(--muted)]">{text.clusters}</h2>
         <span className="text-xs text-[var(--muted)]">{nodes.length}</span>
@@ -38,8 +56,8 @@ export function ClusterRail({ onCollapse }: ClusterRailProps) {
         type="button"
         aria-pressed={!filtering}
         className={cn(
-          "mb-2 flex w-full items-center justify-between gap-3 border px-2 py-2 text-left text-xs transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.04] hover:text-[var(--text)]",
-          !filtering ? "border-[var(--line-strong)] bg-white/[0.045] text-[var(--text)]" : "border-[var(--line)] text-[var(--muted)]",
+          "mb-3 flex w-full items-center justify-between gap-3 rounded-[8px] border px-3 py-3 text-left text-xs transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.04] hover:text-[var(--text)] active:scale-[0.99]",
+          !filtering ? "border-[var(--line-strong)] bg-[var(--accent-soft)] text-[var(--text)]" : "border-[var(--line)] text-[var(--muted)]",
         )}
         onClick={clearFocus}
       >
@@ -49,7 +67,7 @@ export function ClusterRail({ onCollapse }: ClusterRailProps) {
         </span>
         <span>{nodes.length}</span>
       </button>
-      <div data-testid="cluster-scroll" className="-mr-1 min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain pr-1">
+      <div data-testid="cluster-scroll" className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1">
         {clusters.map((cluster) => {
           const active = activeClusters.length === 0 || activeClusters.includes(cluster);
           const focused = focusedCluster === cluster;
@@ -58,12 +76,13 @@ export function ClusterRail({ onCollapse }: ClusterRailProps) {
             <button
               key={cluster}
               type="button"
+              data-cluster-row
               aria-pressed={focused}
               className={cn(
-                "flex w-full items-center justify-between gap-3 border border-transparent px-2 py-2 text-left text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--line)] hover:bg-white/[0.035] hover:text-[var(--text)]",
-                !filtering && "border-[var(--line)]/70 bg-white/[0.018] text-[var(--text)]",
+                "flex w-full items-center justify-between gap-3 rounded-[6px] border border-transparent px-3 py-2.5 text-left text-xs text-[var(--muted)] transition duration-200 hover:bg-white/[0.035] hover:text-[var(--text)] active:scale-[0.99]",
+                !filtering && "text-[var(--text)]",
                 filtering && active && "border-[var(--line-strong)] bg-[var(--accent-soft)] text-[var(--text)]",
-                focused && "shadow-[inset_0_0_0_1px_rgba(165,205,255,0.28),0_0_28px_rgba(40,214,255,0.12)]",
+                focused && "shadow-[inset_0_0_0_1px_rgba(139,188,255,0.22)]",
                 filtering && !active && "opacity-52",
               )}
               onClick={() => {

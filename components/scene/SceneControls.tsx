@@ -27,7 +27,7 @@ export function SceneControls() {
   const text = t(locale);
 
   return (
-    <div data-testid="control-dock" className="premium-panel flex w-full flex-wrap items-center justify-center gap-3 border-[rgba(40,214,255,0.28)] bg-[rgba(1,3,11,0.38)] p-2 shadow-[0_0_50px_rgba(40,114,255,0.12)]">
+    <div data-testid="control-dock" className="premium-panel observatory-control-dock flex w-full items-center justify-center gap-3 p-2 max-sm:gap-1.5 max-sm:p-1.5">
       <IconButton
         label={immersiveMode ? text.exitImmersive : text.enterImmersive}
         icon={immersiveMode ? <Minimize2 className="h-4 w-4" /> : <Expand className="h-4 w-4" />}

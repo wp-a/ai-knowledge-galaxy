@@ -16,10 +16,10 @@ export function IconButton({ label, icon, pressed, className, ...props }: IconBu
       aria-pressed={pressed}
       title={label}
       className={cn(
-        "grid h-11 w-11 place-items-center rounded-[8px] border border-[var(--line)] bg-white/[0.02] text-[var(--muted)] shadow-[0_0_20px_rgba(113,200,255,0.05)] outline-none backdrop-blur-xl transition duration-200 sm:h-9 sm:w-9",
-        "hover:border-[var(--line-strong)] hover:bg-white/[0.055] hover:text-[var(--text)] hover:shadow-[0_0_28px_rgba(113,200,255,0.12)] active:scale-[0.97]",
-        "focus-visible:ring-2 focus-visible:ring-[var(--accent)]/70",
-        pressed && "border-[var(--accent)]/45 bg-[var(--accent)]/10 text-[var(--text)]",
+        "grid h-11 w-11 place-items-center rounded-[8px] border border-[var(--line)] bg-white/[0.025] text-[var(--muted)] outline-none backdrop-blur-xl transition duration-200 sm:h-9 sm:w-9",
+        "hover:border-[var(--line-strong)] hover:bg-white/[0.05] hover:text-[var(--text)] active:scale-[0.97]",
+        "focus-visible:ring-2 focus-visible:ring-[var(--accent)]/65",
+        pressed && "border-[var(--accent)]/38 bg-[var(--accent)]/9 text-[var(--text)]",
         className,
       )}
       {...props}

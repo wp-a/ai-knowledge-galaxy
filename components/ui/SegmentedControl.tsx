@@ -30,16 +30,17 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span className={cn("text-micro text-[var(--muted-2)]", labelClassName)}>{label}</span>
-      <div className={cn("grid grid-flow-col overflow-hidden rounded-[8px] border border-[var(--line)] bg-[rgba(1,3,11,0.46)] shadow-inner shadow-black/25", groupClassName)}>
+      <span id={`${label}-control-label`} className={cn("text-micro text-[var(--muted-2)]", labelClassName)}>{label}</span>
+      <div role="group" aria-label={label} className={cn("grid grid-flow-col overflow-hidden rounded-[8px] border border-[var(--line)] bg-[rgba(1,3,11,0.48)]", groupClassName)}>
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
+            aria-pressed={value === option.value}
             className={cn(
-              "h-8 min-w-16 px-3 text-xs text-[var(--muted)] transition duration-200 hover:bg-white/[0.045] hover:text-[var(--text)]",
+              "h-8 min-w-16 px-3 text-xs text-[var(--muted)] transition duration-200 hover:bg-white/[0.04] hover:text-[var(--text)]",
               buttonClassName,
-              value === option.value && "bg-[linear-gradient(135deg,rgba(113,200,255,0.18),rgba(171,140,255,0.14))] text-[var(--text)] shadow-[0_0_18px_rgba(113,200,255,0.08)]",
+              value === option.value && "bg-[var(--accent-soft)] text-[var(--text)] shadow-[inset_0_0_0_1px_rgba(139,188,255,0.16)]",
             )}
             onClick={() => onChange(option.value)}
           >

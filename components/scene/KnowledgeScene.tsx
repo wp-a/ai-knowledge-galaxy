@@ -56,21 +56,21 @@ export function KnowledgeScene() {
           clearFocus();
         }}
       >
-        <color attach="background" args={["#01030b"]} />
-        <fog attach="fog" args={["#01030b", 76, 190]} />
-        <ambientLight intensity={0.48} />
-        <directionalLight position={[18, -32, 64]} intensity={1.42} />
-        <pointLight position={[-42, 28, 30]} intensity={1.35} color="#28d6ff" />
-        <pointLight position={[50, 42, -18]} intensity={0.85} color="#ff3ecf" />
+        <color attach="background" args={["#03050b"]} />
+        <fog attach="fog" args={["#03050b", 82, 212]} />
+        <ambientLight intensity={0.34} />
+        <directionalLight position={[18, -26, 74]} intensity={1.12} />
+        <pointLight position={[-38, 24, 34]} intensity={0.9} color="#8bbcff" />
+        <pointLight position={[46, 36, -24]} intensity={0.48} color="#93a8ee" />
         <NebulaField />
-        <EdgeField nodes={positioned} edges={edges} selectedNodeId={selectedNodeId} minEdgeWeight={minEdgeWeight} pathIds={pathIds} />
+        <EdgeField nodes={positioned} edges={edges} selectedNodeId={selectedNodeId} hoveredNodeId={hoveredNodeId} minEdgeWeight={minEdgeWeight} pathIds={pathIds} />
         <NodeCloud nodes={positioned} visibleIds={visibleIds} neighborIds={neighborIds} selectedNodeId={selectedNodeId} hoveredNodeId={hoveredNodeId} />
         <ConstellationHotspots nodes={positioned} visibleIds={visibleIds} enabled={immersiveMode} />
         <NodeLabelLayer nodes={positioned} visibleIds={visibleIds} selectedNodeId={selectedNodeId} hoveredNodeId={hoveredNodeId} />
         <CameraRig nodes={positioned} selectedNodeId={selectedNodeId} />
         <EffectComposer>
-          <Bloom luminanceThreshold={0.12} luminanceSmoothing={0.28} intensity={0.72} />
-          <Vignette eskil={false} offset={0.12} darkness={0.82} />
+          <Bloom luminanceThreshold={0.18} luminanceSmoothing={0.32} intensity={0.42} />
+          <Vignette eskil={false} offset={0.18} darkness={0.78} />
         </EffectComposer>
       </Canvas>
       <SceneTooltip node={hoveredNode} />

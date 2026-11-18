@@ -42,7 +42,11 @@ export function NodeLabelLayer({ nodes, visibleIds, selectedNodeId, hoveredNodeI
           <Html key={node.id} position={[node.x, node.y + 1.8, node.z]} center distanceFactor={18} zIndexRange={[1, 0]}>
             <div
               data-testid={node.id === selectedNodeId ? "selected-node-label" : undefined}
-              className="pointer-events-none min-w-max whitespace-nowrap rounded-[8px] border border-[var(--line)] bg-[rgba(3,6,11,0.62)] px-2 py-1 text-center text-[10px] font-medium text-[var(--text)] shadow-2xl backdrop-blur-md"
+              className={`pointer-events-none min-w-max whitespace-nowrap rounded-[6px] border px-2 py-1 text-center text-[10px] font-medium backdrop-blur-md ${
+                node.id === selectedNodeId || node.id === hoveredNodeId
+                  ? "border-[rgba(139,188,255,0.34)] bg-[rgba(5,10,19,0.92)] text-[var(--text)] shadow-[0_8px_28px_rgba(0,0,0,0.34)]"
+                  : "border-[rgba(148,177,214,0.1)] bg-[rgba(3,6,11,0.56)] text-[var(--muted)]"
+              }`}
             >
               {displayNode.title}
             </div>

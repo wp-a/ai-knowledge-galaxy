@@ -32,6 +32,8 @@ export const LearningResourceSchema = z.object({
   reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD review dates."),
   qualityReason: z.string().min(20),
   topics: z.array(z.string().min(2)).min(1),
+  featured: z.boolean().optional(),
+  editorialNote: z.string().min(20).optional(),
 });
 
 export const NodeSchema = z

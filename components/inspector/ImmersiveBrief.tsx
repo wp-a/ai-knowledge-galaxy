@@ -1,10 +1,15 @@
 "use client";
 
-import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Route } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, ChevronUp, Route } from "lucide-react";
+import { useRef, useState } from "react";
+import { FeaturedReading } from "@/components/inspector/FeaturedReading";
+import { NeighborChips } from "@/components/inspector/NeighborChips";
+import { ObservatoryTabs } from "@/components/inspector/ObservatoryTabs";
+import { ObservatoryIdentity } from "@/components/inspector/ObservatoryIdentity";
+import { ResourceList } from "@/components/inspector/ResourceList";
 import type { KnowledgeNode } from "@/lib/graph/schema";
 import type { NeighborResult } from "@/lib/graph/selectors";
-import { ResourceList } from "@/components/inspector/ResourceList";
+import { gsap, shouldAnimate, uiMotion, useGSAP } from "@/lib/animation/gsap";
 import { localizedDifficulty, t } from "@/lib/i18n/dictionary";
 import { localizedNode } from "@/lib/i18n/knowledge";
 import { cn } from "@/lib/utils/cn";
@@ -17,147 +22,109 @@ type ImmersiveBriefProps = {
 };
 
 export function ImmersiveBrief({ node, neighbors }: ImmersiveBriefProps) {
-  const selectNode = useGraphStore((state) => state.selectNode);
   const highlightedResourceId = useGraphStore((state) => state.highlightedResourceId);
   const locale = useLocaleStore((state) => state.locale);
   const text = t(locale);
+  const briefRef = useRef<HTMLElement>(null);
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null);
+  const nodeId = node?.id ?? null;
 
-  if (!node) {
-    return null;
-  }
+  useGSAP(
+    () => {
+      if (!briefRef.current || !nodeId || !shouldAnimate()) return;
+      gsap.fromTo(
+        briefRef.current,
+        { autoAlpha: 0, y: 18, scale: 0.992 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: uiMotion.enter, ease: uiMotion.ease },
+      );
+    },
+    { scope: briefRef, dependencies: [nodeId, locale], revertOnUpdate: true },
+  );
+
+  if (!node) return null;
 
   const displayNode = localizedNode(node, locale);
   const expanded = expandedNodeId === node.id;
+  const featuredCount = node.resources.filter((resource) => resource.featured).length;
 
   return (
     <section
+      ref={briefRef}
       data-testid="immersive-brief"
       data-expanded={expanded ? "true" : "false"}
       className={cn(
-        "premium-panel pointer-events-auto absolute bottom-28 left-3 right-3 overflow-hidden p-3 transition-[max-height] duration-300 ease-out sm:bottom-36 sm:left-auto sm:right-16 sm:max-h-none sm:w-[min(390px,calc(100%-8rem))] sm:overflow-visible sm:p-4",
-        expanded ? "max-h-[63dvh]" : "max-h-[33dvh]",
+        "observatory-sheet pointer-events-auto absolute bottom-28 left-3 right-3 flex max-h-[34dvh] flex-col overflow-hidden lg:bottom-auto lg:left-auto lg:right-6 lg:top-20 lg:max-h-[248px] lg:w-[min(332px,34vw)]",
+        expanded && "max-h-[68dvh] lg:max-h-[min(520px,calc(100dvh-11rem))]",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <span className="text-micro flex items-center gap-2 text-[var(--muted)]">
-            <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>{displayNode.cluster}</span>
-            <span className="h-1 w-1 bg-[var(--accent)]" />
-            <span>{localizedDifficulty(node.difficulty, locale)}</span>
-          </span>
-          <h2 className="mt-2 text-xl font-semibold leading-tight tracking-tight text-[var(--text)] sm:text-2xl">{displayNode.title}</h2>
-        </div>
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-label={expanded ? text.closeLearningPanel : text.openLearningPanel}
-          className="mt-1 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-white/[0.03] px-2 text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] transition duration-200 hover:border-[var(--accent)]/45 hover:bg-[var(--accent-soft)] hover:text-[var(--text)] sm:hidden"
-          onClick={() => setExpandedNodeId((value) => (value === node.id ? null : node.id))}
-        >
-          <span>{text.learningDetails}</span>
-          {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-        </button>
-      </div>
-
-      <p className={cn("mt-2 text-sm leading-6 text-[var(--muted)]", expanded ? "line-clamp-none" : "line-clamp-2 sm:line-clamp-2")}>{displayNode.summary}</p>
-
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 sm:mt-4 sm:flex-wrap sm:overflow-visible sm:pb-0">
-        {neighbors.slice(0, 4).map(({ node: neighbor, edge }) => {
-          const displayNeighbor = localizedNode(neighbor, locale);
-
-          return (
-            <button
-              key={`${edge.id}-${neighbor.id}`}
-              type="button"
-              className="inline-flex max-w-[220px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/[0.028] px-2.5 py-2 text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--accent)]/45 hover:bg-[var(--accent-soft)] hover:text-[var(--text)] sm:max-w-full sm:py-1.5"
-              onClick={() => selectNode(neighbor.id)}
-            >
-              <span className="truncate">{displayNeighbor.title}</span>
-              <ArrowRight className="h-3 w-3 shrink-0 text-[var(--accent)]" />
-            </button>
-          );
-        })}
-      </div>
-
-      <div data-testid="mobile-learning-details" className={cn("mt-3 min-h-0 space-y-3 overflow-y-auto pr-1 sm:hidden", expanded ? "block max-h-[36dvh]" : "hidden")}>
-        <BriefSection title={text.whyItMatters} icon={<BookOpen className="h-4 w-4 text-[var(--accent)]" />}>
-          <p className="text-sm leading-6 text-[var(--muted)]">{displayNode.whyItMatters}</p>
-        </BriefSection>
-
-        <BriefSection title={text.learnNext} icon={<Route className="h-4 w-4 text-[var(--accent)]" />}>
-          <div className="flex flex-wrap gap-2">
-            {neighbors.slice(0, 8).map(({ node: neighbor, edge }) => {
-              const displayNeighbor = localizedNode(neighbor, locale);
-
-              return (
-                <button
-                  key={`expanded-${edge.id}-${neighbor.id}`}
-                  type="button"
-                  className="rounded-full border border-[var(--line)] bg-white/[0.028] px-2.5 py-2 text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--accent)]/45 hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
-                  onClick={() => selectNode(neighbor.id)}
-                >
-                  {displayNeighbor.title}
-                </button>
-              );
-            })}
+      <div className="sheet-handle lg:hidden" aria-hidden="true" />
+      <div className="shrink-0 px-4 pb-3 pt-3 lg:px-5 lg:pb-4 lg:pt-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
+              <span>{displayNode.cluster}</span>
+              <span aria-hidden="true">/</span>
+              <span>{localizedDifficulty(node.difficulty, locale)}</span>
+            </div>
+            <h2 className="mt-2 text-[clamp(1.35rem,4vw,1.85rem)] font-semibold leading-tight text-[var(--text)] lg:text-[1.7rem]">{displayNode.title}</h2>
           </div>
-        </BriefSection>
-
-        <BriefSection title={text.outcomes}>
-          <ul className="space-y-1.5 text-sm leading-5 text-[var(--muted)]">
-            {displayNode.outcomes.slice(0, 3).map((outcome) => (
-              <li key={outcome} className="flex gap-2">
-                <span className="mt-2 h-1 w-1 shrink-0 bg-[var(--accent)]" />
-                <span>{outcome}</span>
-              </li>
-            ))}
-          </ul>
-        </BriefSection>
-
-        <BriefSection title={text.resources}>
-          <ResourceList resources={node.resources.slice(0, 2)} highlightedResourceId={highlightedResourceId} nodeTitle={displayNode.title} />
-        </BriefSection>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-label={expanded ? text.closeLearningPanel : text.openLearningPanel}
+            className="sheet-expand-button"
+            onClick={() => setExpandedNodeId((value) => (value === node.id ? null : node.id))}
+          >
+            <span>{text.learningDetails}</span>
+            {expanded ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronUp className="h-4 w-4" aria-hidden="true" />}
+          </button>
+        </div>
+        <p className={cn("mt-3 text-sm leading-6 text-[var(--muted)]", expanded ? "line-clamp-none" : "line-clamp-2")}>{displayNode.summary}</p>
+        <ObservatoryIdentity
+          compact
+          node={node}
+          featuredCount={featuredCount}
+          relationCount={neighbors.length}
+          nextNode={neighbors[0]?.node}
+        />
       </div>
 
-      <div className="mt-4 hidden grid-cols-3 overflow-hidden rounded-[8px] border border-[var(--line)] bg-black/15 text-center sm:grid">
-        <BriefMetric label={text.learnNext} value={neighbors.length} />
-        <BriefMetric label={text.resources} value={node.resources.length} />
-        <BriefMetric label={text.outcomes} value={displayNode.outcomes.length} />
-      </div>
+      {expanded && <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain" data-testid="mobile-learning-details">
+        <ObservatoryTabs
+          compact
+          overview={(
+            <div className="space-y-5">
+              <section className="observatory-section">
+                <h3>{text.whyItMatters}</h3>
+                <p>{displayNode.whyItMatters}</p>
+              </section>
+              <section className="observatory-section">
+                <h3>{text.outcomes}</h3>
+                <ul className="observatory-outcomes">
+                  {displayNode.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
+                </ul>
+              </section>
+              <section className="observatory-section">
+                <h3>{text.resources}</h3>
+                <ResourceList resources={node.resources.slice(0, 3)} highlightedResourceId={highlightedResourceId} nodeTitle={displayNode.title} />
+              </section>
+            </div>
+          )}
+          reading={<FeaturedReading resources={node.resources} nodeTitle={displayNode.title} />}
+          path={(
+            <div className="space-y-5">
+              <section className="observatory-section">
+                <h3 className="flex items-center gap-2"><Route className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />{text.learnNext}</h3>
+                <NeighborChips neighbors={neighbors} />
+              </section>
+              <section className="observatory-section">
+                <h3>{text.practice}</h3>
+                <p>{displayNode.practice}</p>
+              </section>
+            </div>
+          )}
+        />
+      </div>}
     </section>
-  );
-}
-
-type BriefSectionProps = {
-  title: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-};
-
-function BriefSection({ title, icon, children }: BriefSectionProps) {
-  return (
-    <section className="premium-panel-subtle p-3">
-      <h3 className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text)]">
-        {icon}
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-type BriefMetricProps = {
-  label: string;
-  value: number;
-};
-
-function BriefMetric({ label, value }: BriefMetricProps) {
-  return (
-    <div className="border-r border-[var(--line)] px-2 py-2 last:border-r-0">
-      <div className="text-sm font-semibold leading-none text-[var(--text)] tabular-nums">{value}</div>
-      <div className="text-micro mt-1 text-[var(--muted-2)]">{label}</div>
-    </div>
   );
 }

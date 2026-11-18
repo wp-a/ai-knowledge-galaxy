@@ -17,6 +17,13 @@ describe("knowledge search", () => {
     expect(searchKnowledge("智能体", "zh")[0]?.nodeId).toBe("agents");
   });
 
+  it("finds newer agent learning topics in Chinese", () => {
+    const ids = searchKnowledge("上下文工程", "zh").map((result) => result.nodeId);
+
+    expect(ids).toContain("context-engineering");
+    expect(searchKnowledge("智能体循环", "zh")[0]?.nodeId).toBe("agent-loop");
+  });
+
   it("finds reinforcement learning topics in Chinese", () => {
     const ids = searchKnowledge("强化学习", "zh").map((result) => result.nodeId);
 
@@ -27,5 +34,10 @@ describe("knowledge search", () => {
   it("finds modern LLM post-training and serving resources", () => {
     expect(searchKnowledge("GRPO")[0]?.nodeId).toBe("grpo");
     expect(searchKnowledge("vLLM")[0]?.nodeId).toBe("vllm");
+  });
+
+  it("finds on-policy distillation by its common acronym", () => {
+    expect(searchKnowledge("OPD")[0]?.nodeId).toBe("on-policy-distillation");
+    expect(searchKnowledge("On-Policy Distillation")[0]?.nodeId).toBe("on-policy-distillation");
   });
 });

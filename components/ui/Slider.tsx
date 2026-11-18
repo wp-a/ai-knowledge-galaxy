@@ -14,6 +14,7 @@ export function Slider({ label, min, max, step, value, onChange }: SliderProps) 
     <label className="flex items-center gap-3 text-xs text-[var(--muted)]">
       <span className="text-micro min-w-24 text-[var(--muted-2)]">{label}</span>
       <input
+        aria-label={label}
         className="h-1 w-36 accent-[var(--accent)]"
         type="range"
         min={min}
@@ -22,7 +23,7 @@ export function Slider({ label, min, max, step, value, onChange }: SliderProps) 
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
-      <span className="w-8 text-right text-[var(--text)] tabular-nums">{value.toFixed(2)}</span>
+      <output className="w-9 text-right text-[var(--text)] tabular-nums" aria-live="polite">{value.toFixed(2)}</output>
     </label>
   );
 }

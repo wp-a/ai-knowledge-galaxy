@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EdgeSchema, NodeSchema, validateKnowledgeGraph } from "@/lib/graph/schema";
+import { EdgeSchema, LearningResourceSchema, NodeSchema, validateKnowledgeGraph } from "@/lib/graph/schema";
 import type { KnowledgeNode, LearningResource } from "@/lib/graph/schema";
 import { nodes } from "@/content/ai-knowledge.nodes";
 
@@ -63,6 +63,20 @@ describe("knowledge graph schema", () => {
 
     expect(node.id).toBe("transformer");
     expect(edge.weight).toBeGreaterThan(0.9);
+  });
+
+  it("keeps featured reading metadata on curated resources", () => {
+    const parsed = LearningResourceSchema.parse(
+      resource({
+        id: "featured-reading",
+        title: "Featured reading",
+        featured: true,
+        editorialNote: "A strong conceptual bridge between training methods and their practical tradeoffs.",
+      }),
+    );
+
+    expect(parsed.featured).toBe(true);
+    expect(parsed.editorialNote).toMatch(/conceptual bridge/i);
   });
 
   it("requires resource quality metadata", () => {
@@ -208,6 +222,16 @@ describe("knowledge graph schema", () => {
       expect(node, `${id} should exist`).toBeDefined();
       expect(node?.resources.length).toBeGreaterThan(0);
     }
+  });
+
+  it("includes on-policy distillation with the requested featured article", () => {
+    const opd = nodes.find((node) => node.id === "on-policy-distillation");
+    const featured = opd?.resources.find((resource) => resource.featured);
+
+    expect(opd).toBeDefined();
+    expect(opd?.cluster).toBe("Fine-tuning and Alignment");
+    expect(featured?.url).toBe("https://nrehiew.github.io/blog/sft_rl_opd/");
+    expect(featured?.editorialNote).toMatch(/SFT|RL|distillation/i);
   });
 
   it("keeps tool and method nodes on specific primary resources instead of generic cluster defaults", () => {

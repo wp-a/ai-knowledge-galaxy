@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowUpRight, Bookmark } from "lucide-react";
+import { useRef } from "react";
 import type { LearningResource } from "@/lib/graph/schema";
+import { gsap, shouldAnimate, uiMotion, useGSAP } from "@/lib/animation/gsap";
 import { useProgressStore } from "@/stores/progressStore";
 import { cn } from "@/lib/utils/cn";
 import { localizedResourceType, t } from "@/lib/i18n/dictionary";
@@ -49,18 +51,41 @@ export function ResourceList({ resources, highlightedResourceId, nodeTitle }: Re
   const toggle = useProgressStore((state) => state.toggleResourceBookmark);
   const locale = useLocaleStore((state) => state.locale);
   const text = t(locale);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!rootRef.current || !shouldAnimate()) {
+        return;
+      }
+
+      const cards = rootRef.current.querySelectorAll("[data-resource-card]");
+
+      if (!cards.length) {
+        return;
+      }
+
+      gsap.fromTo(
+        cards,
+        { autoAlpha: 0, y: 12, scale: 0.985 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: uiMotion.enter, stagger: uiMotion.stagger, ease: uiMotion.ease },
+      );
+    },
+    { scope: rootRef, dependencies: [highlightedResourceId, locale, resources], revertOnUpdate: true },
+  );
 
   return (
-    <div className="space-y-2">
+    <div ref={rootRef} className="space-y-2">
       {resources.map((resource) => {
         const displayResource = localizedResource(resource, locale, nodeTitle);
 
         return (
           <article
             key={resource.id}
+            data-resource-card
             className={cn(
-              "rounded-[8px] border border-[var(--line)] bg-white/[0.022] p-3 transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.04]",
-              highlightedResourceId === resource.id && "border-[var(--accent)]/55 bg-[var(--accent)]/8",
+              "rounded-[10px] border border-[var(--line)] bg-white/[0.02] p-3 transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.034]",
+              highlightedResourceId === resource.id && "border-[var(--accent)]/42 bg-[var(--accent)]/7",
             )}
           >
             <div className="flex items-start justify-between gap-3">

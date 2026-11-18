@@ -41,3 +41,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+.env.local
+.env.*.local
+*.key
+*.sqlite
+*.sqlite3
+*.db
+.next/
+out/
+tsconfig.tsbuildinfo

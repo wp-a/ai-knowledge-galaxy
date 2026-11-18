@@ -120,6 +120,47 @@ test("loads 3d knowledge universe and selects a searched node", async ({ page })
   await expect(inspector.getByText(/Reviewed 2026-06-29/)).toHaveCount(0);
 });
 
+test("uses a bounded mobile observatory sheet with three learning views", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const sheet = page.getByTestId("immersive-brief");
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Open learning details" }).click();
+
+  await expect(sheet.getByRole("tab", { name: "Overview" })).toBeVisible();
+  await expect(sheet.getByRole("tab", { name: "Featured reading" })).toBeVisible();
+  await expect(sheet.getByRole("tab", { name: "Learning path" })).toBeVisible();
+
+  const details = sheet.getByTestId("mobile-learning-details");
+  const scrollState = await details.evaluate((element) => {
+    element.scrollTop = 120;
+    return {
+      clientHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      scrollTop: element.scrollTop,
+      overflowY: getComputedStyle(element).overflowY,
+    };
+  });
+  expect(scrollState.scrollHeight).toBeGreaterThan(scrollState.clientHeight);
+  expect(scrollState.overflowY).toBe("auto");
+  expect(scrollState.scrollTop).toBeGreaterThan(0);
+
+  await sheet.getByRole("tab", { name: "Featured reading" }).click();
+  await expect(sheet.getByTestId("featured-reading-empty")).toBeVisible();
+
+  await page.getByPlaceholder("Search concepts, tools, courses").fill("OPD");
+  await page.getByLabel("Search results").getByRole("button", { name: "On-Policy Distillation" }).click();
+  await expect(sheet.getByRole("heading", { name: "On-Policy Distillation" })).toBeVisible();
+
+  const box = await sheet.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(8);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(382);
+  expect(box!.height).toBeLessThanOrEqual(574);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("minimap and controls are present", async ({ page }) => {
   await page.goto("/");
 

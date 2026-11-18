@@ -22,6 +22,7 @@ export function MiniMap2D() {
   const positioned = useMemo(() => createLayout3d(nodes), []);
   const points = useMemo(() => projectToMiniMap(positioned, 260, 160), [positioned]);
   const pointMap = useMemo(() => new Map(points.map((point) => [point.id, point])), [points]);
+  const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), []);
   const visiblePoints = activeClusters.length > 0 ? points.filter((point) => activeClusters.includes(point.cluster)) : points;
 
   if (!minimapOpen) {
@@ -56,7 +57,13 @@ export function MiniMap2D() {
         {visiblePoints.map((point) => {
           const active = point.id === selectedNodeId || point.id === hoveredNodeId;
           return (
-            <button key={point.id} type="button" onClick={() => selectNode(point.id)}>
+            <button
+              key={point.id}
+              type="button"
+              aria-label={`${nodeMap.get(point.id)?.title ?? point.id} · ${point.cluster}`}
+              aria-current={point.id === selectedNodeId ? "true" : undefined}
+              onClick={() => selectNode(point.id)}
+            >
               <circle
                 cx={point.x}
                 cy={point.y}

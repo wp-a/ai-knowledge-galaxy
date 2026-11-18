@@ -13,6 +13,25 @@ type CameraRigProps = {
   selectedNodeId: string | null;
 };
 
+type FocusNode = Pick<PositionedNode, "x" | "y" | "z">;
+
+export function getFocusFrame(selected: FocusNode, compact: boolean) {
+  const targetYOffset = compact ? -8 : 1.5;
+
+  return {
+    target: {
+      x: selected.x + 4.5,
+      y: selected.y + targetYOffset,
+      z: selected.z + 3,
+    },
+    position: {
+      x: selected.x + 12,
+      y: selected.y - 30,
+      z: selected.z + 24,
+    },
+  };
+}
+
 export function CameraRig({ nodes, selectedNodeId }: CameraRigProps) {
   const controls = useRef<OrbitControlsImpl | null>(null);
   const autoPilot = useRef(true);
@@ -24,7 +43,8 @@ export function CameraRig({ nodes, selectedNodeId }: CameraRigProps) {
   });
   const cameraMode = useGraphStore((state) => state.cameraMode);
   const focusVersion = useGraphStore((state) => state.focusVersion);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const immersiveMode = useGraphStore((state) => state.immersiveMode);
   const target = useMemo(() => new THREE.Vector3(), []);
   const desiredPosition = useMemo(() => new THREE.Vector3(0, -92, 58), []);
 
@@ -36,13 +56,14 @@ export function CameraRig({ nodes, selectedNodeId }: CameraRigProps) {
     flight.current.duration = selectedNodeId ? 1.35 : 1.15;
     const selected = nodes.find((node) => node.id === selectedNodeId);
     if (selected) {
-      target.set(selected.x + 4.5, selected.y + 1.5, selected.z + 3);
-      desiredPosition.set(selected.x + 12, selected.y - 30, selected.z + 24);
+      const frame = getFocusFrame(selected, immersiveMode && size.width < 1024);
+      target.set(frame.target.x, frame.target.y, frame.target.z);
+      desiredPosition.set(frame.position.x, frame.position.y, frame.position.z);
     } else {
       target.set(0, -8, 0);
       desiredPosition.set(0, -96, 56);
     }
-  }, [camera.position, desiredPosition, focusVersion, nodes, selectedNodeId, target]);
+  }, [camera.position, desiredPosition, focusVersion, immersiveMode, nodes, selectedNodeId, size.width, target]);
 
   const pauseAutoPilot = useCallback(() => {
     autoPilot.current = false;

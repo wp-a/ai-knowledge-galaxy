@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { shouldAnimate } from "@/lib/animation/gsap";
 
 function random(seed: number) {
   let state = seed;
@@ -22,11 +23,11 @@ function buildNebulaLayer(count: number, seed: number, radius: number, verticalS
   const sizes = new Float32Array(count);
   const phases = new Float32Array(count);
   const palette = [
-    new THREE.Color("#1f7cff"),
-    new THREE.Color("#28d6ff"),
-    new THREE.Color("#7a4dff"),
-    new THREE.Color("#ff3ecf"),
-    new THREE.Color("#a9d8ff"),
+    new THREE.Color("#7fb8ff"),
+    new THREE.Color("#8bbcff"),
+    new THREE.Color("#6d77c8"),
+    new THREE.Color("#9d8ef4"),
+    new THREE.Color("#d8e1f7"),
   ];
 
   for (let index = 0; index < count; index += 1) {
@@ -44,7 +45,7 @@ function buildNebulaLayer(count: number, seed: number, radius: number, verticalS
     positions[index * 3 + 2] = z;
 
     const color = palette[Math.floor(rand() * palette.length)].clone();
-    color.lerp(new THREE.Color("#030714"), rand() * 0.34);
+    color.lerp(new THREE.Color("#050812"), rand() * 0.42);
     colors[index * 3] = color.r;
     colors[index * 3 + 1] = color.g;
     colors[index * 3 + 2] = color.b;
@@ -65,8 +66,9 @@ export function NebulaField() {
   const group = useRef<THREE.Group>(null);
   const denseMaterial = useRef<THREE.ShaderMaterial>(null);
   const dustMaterial = useRef<THREE.ShaderMaterial>(null);
-  const denseGeometry = useMemo(() => buildNebulaLayer(5200, 42, 98, 0.44), []);
-  const dustGeometry = useMemo(() => buildNebulaLayer(1800, 180, 128, 0.55), []);
+  const animate = useMemo(() => shouldAnimate(), []);
+  const denseGeometry = useMemo(() => buildNebulaLayer(4600, 42, 98, 0.44), []);
+  const dustGeometry = useMemo(() => buildNebulaLayer(1500, 180, 128, 0.55), []);
   const shader = useMemo(
     () => ({
       vertexShader: `
@@ -98,10 +100,10 @@ export function NebulaField() {
           vec2 uv = gl_PointCoord - 0.5;
           float radius = length(uv);
           float core = smoothstep(0.5, 0.0, radius);
-          float halo = smoothstep(0.5, 0.12, radius) * 0.55;
+          float halo = smoothstep(0.5, 0.12, radius) * 0.42;
           float alpha = (core + halo) * vPulse;
           if (alpha < 0.02) discard;
-          gl_FragColor = vec4(vColor * (1.0 + vPulse * 0.55), alpha);
+          gl_FragColor = vec4(vColor * (1.0 + vPulse * 0.28), alpha);
         }
       `,
     }),
@@ -110,6 +112,10 @@ export function NebulaField() {
 
   useFrame((state, delta) => {
     if (!group.current) {
+      return;
+    }
+
+    if (!animate) {
       return;
     }
 
@@ -124,14 +130,14 @@ export function NebulaField() {
   });
 
   return (
-    <group ref={group} position={[0, 0, -18]} rotation={[0.1, 0, -0.24]}>
+    <group ref={group} position={[0, 0, -22]} rotation={[0.08, 0, -0.18]}>
       <points geometry={denseGeometry}>
         <shaderMaterial
           ref={denseMaterial}
           args={[
             {
               ...shader,
-              uniforms: { uTime: { value: 0 }, uScale: { value: 0.82 } },
+              uniforms: { uTime: { value: 0 }, uScale: { value: 0.68 } },
               vertexColors: true,
               transparent: true,
               depthWrite: false,
@@ -146,7 +152,7 @@ export function NebulaField() {
           args={[
             {
               ...shader,
-              uniforms: { uTime: { value: 0 }, uScale: { value: 0.45 } },
+              uniforms: { uTime: { value: 0 }, uScale: { value: 0.32 } },
               vertexColors: true,
               transparent: true,
               depthWrite: false,
