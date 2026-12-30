@@ -259,4 +259,12 @@ describe("knowledge graph schema", () => {
 
     expect(repeated.map((node) => node.id)).toEqual([]);
   });
+
+  it("provides bespoke learning outcomes and practices without generic placeholder templates", () => {
+    const genericOutcomes = nodes.filter((node) => node.outcomes.some((item) => item.startsWith("Explain the purpose of ")));
+    const genericPractices = nodes.filter((node) => node.practice.startsWith("Write a short note explaining how "));
+
+    expect(genericOutcomes.map((node) => node.id)).toEqual([]);
+    expect(genericPractices.map((node) => node.id)).toEqual([]);
+  });
 });

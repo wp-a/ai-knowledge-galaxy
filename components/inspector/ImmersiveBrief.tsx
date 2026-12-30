@@ -7,6 +7,7 @@ import { NeighborChips } from "@/components/inspector/NeighborChips";
 import { ObservatoryTabs } from "@/components/inspector/ObservatoryTabs";
 import { ObservatoryIdentity } from "@/components/inspector/ObservatoryIdentity";
 import { ResourceList } from "@/components/inspector/ResourceList";
+import { ProgressButton } from "@/components/progress/ProgressButton";
 import type { KnowledgeNode } from "@/lib/graph/schema";
 import type { NeighborResult } from "@/lib/graph/selectors";
 import { gsap, shouldAnimate, uiMotion, useGSAP } from "@/lib/animation/gsap";
@@ -54,7 +55,7 @@ export function ImmersiveBrief({ node, neighbors }: ImmersiveBriefProps) {
       data-expanded={expanded ? "true" : "false"}
       className={cn(
         "observatory-sheet pointer-events-auto absolute bottom-28 left-3 right-3 flex max-h-[34dvh] flex-col overflow-hidden lg:bottom-auto lg:left-auto lg:right-6 lg:top-20 lg:max-h-[248px] lg:w-[min(332px,34vw)]",
-        expanded && "max-h-[68dvh] lg:max-h-[min(520px,calc(100dvh-11rem))]",
+        expanded && "max-h-[64dvh] lg:max-h-[min(520px,calc(100dvh-11rem))]",
       )}
     >
       <div className="sheet-handle lg:hidden" aria-hidden="true" />
@@ -90,6 +91,7 @@ export function ImmersiveBrief({ node, neighbors }: ImmersiveBriefProps) {
       </div>
 
       {expanded && <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain" data-testid="mobile-learning-details">
+        <ProgressButton nodeId={node.id} compact />
         <ObservatoryTabs
           compact
           overview={(

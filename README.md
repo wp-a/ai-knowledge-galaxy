@@ -62,8 +62,8 @@ Use `NEXT_PUBLIC_BASE_PATH=/galaxy` when building for the blog subpage. Local de
 
 ## Interface
 
-- 3D knowledge universe: orbit, pan, zoom, hover, select, and fly to nodes.
-- 2D minimap: readable orientation layer for the 3D coordinates.
-- Inspector: summary, why it matters, outcomes, resources, and neighboring concepts.
-- Search: finds both nodes and resources.
-- Progress: bookmarks and learning state persist locally.
+- **3D knowledge universe**: orbit, pan, zoom, hover, select, and fly to 106 curated AI concepts across 17 distinct color-coded clusters.
+- **Interactive 2D minimap**: accessible SVG orientation layer synchronized with cluster/difficulty/progress filters and active learning paths.
+- **Observatory inspector & immersive brief**: full EN/ZH bilingual summaries, why-it-matters notes, concrete learning outcomes, practice exercises, 74+ featured editorial readings, and neighboring concepts.
+- **Command search (`⌘K` / `/`)**: fuzzy-searches both concepts and learning resources in English and Chinese with full keyboard navigation.
+- **Deep linking & learning progress**: shareable `?node=<id>&lang=zh|en` URLs, local bookmarks, `Todo / Learning / Done` status rings in 3D, and multi-dimensional filtering.

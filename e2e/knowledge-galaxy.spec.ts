@@ -68,7 +68,7 @@ async function expectCanvasReady(page: Page, minWidth = 900, minHeight = 500) {
 
 async function selectSearchResult(page: Page, placeholder: string, query: string, name: string | RegExp, resultsLabel = "Search results") {
   await page.getByPlaceholder(placeholder).fill(query);
-  await page.locator(`[aria-label="${resultsLabel}"]`).getByRole("button", { name }).first().click();
+  await page.locator(`[aria-label="${resultsLabel}"]`).getByRole("option", { name }).first().click();
 }
 
 async function clickImmersiveButton(page: Page, name: string) {
@@ -147,10 +147,16 @@ test("uses a bounded mobile observatory sheet with three learning views", async 
   expect(scrollState.scrollTop).toBeGreaterThan(0);
 
   await sheet.getByRole("tab", { name: "Featured reading" }).click();
+  await expect(sheet.getByRole("link", { name: "LlamaIndex RAG Guide" })).toBeVisible();
+
+  await page.getByPlaceholder("Search concepts, tools, courses").fill("Supervised Learning");
+  await page.getByLabel("Search results").getByRole("option", { name: "Supervised Learning", exact: true }).click();
+  await sheet.getByRole("button", { name: "Open learning details" }).click();
+  await sheet.getByRole("tab", { name: "Featured reading" }).click();
   await expect(sheet.getByTestId("featured-reading-empty")).toBeVisible();
 
   await page.getByPlaceholder("Search concepts, tools, courses").fill("OPD");
-  await page.getByLabel("Search results").getByRole("button", { name: "On-Policy Distillation" }).click();
+  await page.getByLabel("Search results").getByRole("option", { name: "On-Policy Distillation", exact: true }).click();
   await expect(sheet.getByRole("heading", { name: "On-Policy Distillation" })).toBeVisible();
 
   const box = await sheet.boundingBox();
@@ -176,6 +182,11 @@ test("minimap and controls are present", async ({ page }) => {
   expect(mapBox).not.toBeNull();
   expect(dockBox).not.toBeNull();
   expect(mapBox!.y + mapBox!.height).toBeLessThanOrEqual(dockBox!.y - 8);
+
+  const circleCount = await page.getByTestId("mini-map").locator("svg circle").count();
+  expect(circleCount).toBeGreaterThan(100);
+  const firstVisibleCircleBox = await page.getByTestId("mini-map").locator("svg g[role='button']").first().boundingBox();
+  expect(firstVisibleCircleBox?.width ?? 0).toBeGreaterThan(0);
 
   await page.getByLabel("Toggle minimap").click();
   await expect(page.getByText("Map")).toBeHidden();
@@ -304,10 +315,10 @@ test("toggles an immersive 3d exploration mode", async ({ page }) => {
   expect(dockBox).not.toBeNull();
   expect(briefBox!.y + briefBox!.height).toBeLessThanOrEqual(dockBox!.y - 16);
 
-  const firstNeighbor = page.getByTestId("immersive-brief").getByRole("button").first();
-  const firstNeighborName = (await firstNeighbor.textContent())?.replace(/\s+/g, " ").trim() ?? "";
-  await firstNeighbor.click();
-  await expect(page.getByTestId("immersive-brief").getByRole("heading", { name: firstNeighborName })).toBeVisible();
+  const exploreNext = page.getByTestId("immersive-brief").getByRole("button", { name: "Explore next" });
+  const nextTitle = (await exploreNext.locator("strong").textContent())?.trim() ?? "";
+  await exploreNext.click();
+  await expect(page.getByTestId("immersive-brief").getByRole("heading", { name: nextTitle })).toBeVisible();
 
   await exitImmersiveMode(page);
 
@@ -322,7 +333,7 @@ test("toggles an immersive 3d exploration mode", async ({ page }) => {
 test("renders the premium cockpit visual system", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.locator('[data-design="premium-cockpit"]')).toBeVisible();
+  await expect(page.locator('[data-design="knowledge-observatory"]')).toBeVisible();
   await expect(page.getByTestId("cockpit-header")).toBeVisible();
   await expect(page.getByTestId("scene-vignette")).toBeVisible();
   await expect(page.getByTestId("control-dock")).toBeVisible();
@@ -527,7 +538,8 @@ test("inspector scrolls to the lower learning content", async ({ page }) => {
   const inspector = page.locator('[data-testid="node-inspector"]:visible').first();
   await expect(inspector.getByRole("heading", { name: "RAG" })).toBeVisible();
 
-  const before = await inspector.evaluate((element) => ({
+  const tabpanel = inspector.getByRole("tabpanel");
+  const before = await tabpanel.evaluate((element) => ({
     clientHeight: element.clientHeight,
     scrollHeight: element.scrollHeight,
     scrollTop: element.scrollTop,
@@ -535,14 +547,14 @@ test("inspector scrolls to the lower learning content", async ({ page }) => {
 
   expect(before.scrollHeight).toBeGreaterThan(before.clientHeight);
 
-  await inspector.evaluate((element) => {
+  await tabpanel.evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });
 
   await expect(inspector.getByRole("heading", { name: "Resources" })).toBeVisible();
   await expect(inspector.getByRole("heading", { name: "Practice" })).toHaveCount(0);
 
-  const after = await inspector.evaluate((element) => ({
+  const after = await tabpanel.evaluate((element) => ({
     scrollTop: element.scrollTop,
     maxScrollTop: element.scrollHeight - element.clientHeight,
   }));
@@ -567,4 +579,15 @@ test("tolerates extension attributes injected before hydration", async ({ page }
   await expect(page.getByText("AI Knowledge Galaxy")).toBeVisible();
   await expect(page.getByText(/A tree hydrated but some attributes/)).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveAttribute("trancy-version", "7.8.7");
+});
+
+test("supports URL deep linking and interactive learning path banner", async ({ page }) => {
+  await page.goto("/?node=lora");
+
+  await expect(page.getByTestId("immersive-brief").getByRole("heading", { name: "LoRA" })).toBeVisible();
+
+  await page.getByTestId("cockpit-header").getByRole("button", { name: "Path" }).click();
+  const banner = page.getByTestId("learning-path-banner");
+  await expect(banner).toBeVisible();
+  await expect(banner.getByRole("button", { name: "LoRA" })).toHaveAttribute("aria-current", "step");
 });

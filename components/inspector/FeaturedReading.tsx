@@ -59,7 +59,7 @@ export function FeaturedReading({ resources, nodeTitle }: FeaturedReadingProps) 
               </span>
             </a>
             <p className="featured-reading-note">
-              {resource.editorialNote ?? displayResource.why}
+              {displayResource.editorialNote ?? displayResource.why}
             </p>
           </article>
         );

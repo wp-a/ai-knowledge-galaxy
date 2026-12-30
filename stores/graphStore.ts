@@ -2,9 +2,10 @@
 
 import { create } from "zustand";
 
-type ViewMode = "universe" | "path" | "compare" | "resources";
-type CameraMode = "orbit" | "fly";
-type LabelDensity = "quiet" | "balanced" | "dense";
+export type ViewMode = "universe" | "path";
+export type CameraMode = "orbit" | "fly";
+export type LabelDensity = "quiet" | "balanced" | "dense";
+export type ProgressFilter = "all" | "saved" | "learning" | "done";
 
 type GraphState = {
   selectedNodeId: string | null;
@@ -14,10 +15,10 @@ type GraphState = {
   focusedCluster: string | null;
   focusVersion: number;
   activeDifficulties: string[];
+  progressFilter: ProgressFilter;
   minEdgeWeight: number;
   neighborDepth: 1 | 2;
   labelDensity: LabelDensity;
-  layoutFrozen: boolean;
   viewMode: ViewMode;
   cameraMode: CameraMode;
   minimapOpen: boolean;
@@ -25,7 +26,6 @@ type GraphState = {
   rightPanelOpen: boolean;
   immersiveMode: boolean;
   highlightedResourceId: string | null;
-  selectedPathTargetId: string | null;
   selectNode: (id: string | null, resourceId?: string | null) => void;
   hoverNode: (id: string | null) => void;
   clearFocus: () => void;
@@ -33,6 +33,7 @@ type GraphState = {
   toggleCluster: (cluster: string) => void;
   focusCluster: (cluster: string, entryNodeId: string) => void;
   toggleDifficulty: (difficulty: string) => void;
+  setProgressFilter: (filter: ProgressFilter) => void;
   setMinEdgeWeight: (weight: number) => void;
   setNeighborDepth: (depth: 1 | 2) => void;
   setLabelDensity: (density: LabelDensity) => void;
@@ -52,10 +53,10 @@ export const useGraphStore = create<GraphState>((set) => ({
   focusedCluster: null,
   focusVersion: 0,
   activeDifficulties: [],
+  progressFilter: "all",
   minEdgeWeight: 0.48,
   neighborDepth: 1,
   labelDensity: "quiet",
-  layoutFrozen: true,
   viewMode: "universe",
   cameraMode: "orbit",
   minimapOpen: false,
@@ -63,12 +64,13 @@ export const useGraphStore = create<GraphState>((set) => ({
   rightPanelOpen: true,
   immersiveMode: true,
   highlightedResourceId: null,
-  selectedPathTargetId: null,
   selectNode: (id, resourceId = null) => set({ selectedNodeId: id, highlightedResourceId: resourceId }),
   hoverNode: (id) => set({ hoveredNodeId: id }),
   clearFocus: () =>
     set((state) => ({
       activeClusters: [],
+      activeDifficulties: [],
+      progressFilter: "all",
       focusedCluster: null,
       selectedNodeId: null,
       highlightedResourceId: null,
@@ -108,6 +110,10 @@ export const useGraphStore = create<GraphState>((set) => ({
       activeDifficulties: state.activeDifficulties.includes(difficulty)
         ? state.activeDifficulties.filter((item) => item !== difficulty)
         : [...state.activeDifficulties, difficulty],
+    })),
+  setProgressFilter: (progressFilter) =>
+    set((state) => ({
+      progressFilter: state.progressFilter === progressFilter ? "all" : progressFilter,
     })),
   setMinEdgeWeight: (minEdgeWeight) => set({ minEdgeWeight }),
   setNeighborDepth: (neighborDepth) => set({ neighborDepth }),

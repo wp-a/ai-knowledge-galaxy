@@ -22,6 +22,7 @@ export function ObservatoryTabs({ overview, reading, path, className, compact = 
   const [activeTab, setActiveTab] = useState<ObservatoryTab>("overview");
   const [direction, setDirection] = useState<"idle" | "forward" | "backward">("idle");
   const panelRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const id = useId();
 
   const tabs: Array<{ id: ObservatoryTab; label: string; content: React.ReactNode }> = [
@@ -30,6 +31,16 @@ export function ObservatoryTabs({ overview, reading, path, className, compact = 
     { id: "path", label: text.learningPath, content: path },
   ];
   const active = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
+
+  const activateIndex = (nextIndex: number, focusButton = false) => {
+    const normalized = (nextIndex + tabs.length) % tabs.length;
+    const currentIndex = tabs.findIndex((item) => item.id === activeTab);
+    setDirection(normalized === currentIndex ? "idle" : normalized > currentIndex ? "forward" : "backward");
+    setActiveTab(tabs[normalized].id);
+    if (focusButton) {
+      tabRefs.current[normalized]?.focus();
+    }
+  };
 
   useGSAP(
     () => {
@@ -46,16 +57,31 @@ export function ObservatoryTabs({ overview, reading, path, className, compact = 
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
             id={`${id}-${tab.id}-tab`}
             type="button"
             role="tab"
+            tabIndex={activeTab === tab.id ? 0 : -1}
             aria-selected={activeTab === tab.id}
             aria-controls={`${id}-${tab.id}-panel`}
             className={cn("observatory-tab", activeTab === tab.id && "is-active")}
-            onClick={() => {
-              const currentIndex = tabs.findIndex((item) => item.id === activeTab);
-              setDirection(index === currentIndex ? "idle" : index > currentIndex ? "forward" : "backward");
-              setActiveTab(tab.id);
+            onClick={() => activateIndex(index)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                activateIndex(index + 1, true);
+              } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                activateIndex(index - 1, true);
+              } else if (event.key === "Home") {
+                event.preventDefault();
+                activateIndex(0, true);
+              } else if (event.key === "End") {
+                event.preventDefault();
+                activateIndex(tabs.length - 1, true);
+              }
             }}
           >
             <span className="observatory-tab-index" aria-hidden="true">0{index + 1}</span>

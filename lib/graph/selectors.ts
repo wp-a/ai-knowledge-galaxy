@@ -7,19 +7,35 @@ export type NeighborResult = {
   edge: KnowledgeEdge;
 };
 
+const nodeById = new Map<string, KnowledgeNode>(nodes.map((node) => [node.id, node]));
+const directNeighborsById = new Map<string, NeighborResult[]>();
+
+for (const edge of edges) {
+  const sourceNode = nodeById.get(edge.source);
+  const targetNode = nodeById.get(edge.target);
+  if (!sourceNode || !targetNode) {
+    continue;
+  }
+
+  const sourceList = directNeighborsById.get(edge.source) ?? [];
+  sourceList.push({ edge, node: targetNode });
+  directNeighborsById.set(edge.source, sourceList);
+
+  const targetList = directNeighborsById.get(edge.target) ?? [];
+  targetList.push({ edge, node: sourceNode });
+  directNeighborsById.set(edge.target, targetList);
+}
+
+for (const list of directNeighborsById.values()) {
+  list.sort((a, b) => b.edge.weight - a.edge.weight);
+}
+
 export function getNodeById(id: string) {
-  return nodes.find((node) => node.id === id);
+  return nodeById.get(id);
 }
 
 export function getNeighbors(id: string, depth: 1 | 2 = 1): NeighborResult[] {
-  const direct = edges
-    .filter((edge) => edge.source === id || edge.target === id)
-    .map((edge) => ({
-      edge,
-      node: getNodeById(edge.source === id ? edge.target : edge.source),
-    }))
-    .filter((item): item is NeighborResult => Boolean(item.node))
-    .sort((a, b) => b.edge.weight - a.edge.weight);
+  const direct = directNeighborsById.get(id) ?? [];
 
   if (depth === 1) {
     return direct;
@@ -28,7 +44,7 @@ export function getNeighbors(id: string, depth: 1 | 2 = 1): NeighborResult[] {
   const seen = new Set([id, ...direct.map((item) => item.node.id)]);
   const expanded = [...direct];
   for (const item of direct.slice(0, 5)) {
-    for (const second of getNeighbors(item.node.id, 1)) {
+    for (const second of directNeighborsById.get(item.node.id) ?? []) {
       if (!seen.has(second.node.id)) {
         seen.add(second.node.id);
         expanded.push(second);
@@ -44,14 +60,15 @@ export function getStrongEdges(minWeight: number) {
 
 export function getRecommendedNextNodes(id: string) {
   return getNeighbors(id, 1)
-    .filter(({ edge }) => edge.relation === "extends" || edge.relation === "applies" || edge.relation === "tooling")
+    .filter(({ edge }) => edge.relation === "extends" || edge.relation === "applies" || edge.relation === "tooling" || edge.relation === "evaluates")
     .map(({ node }) => node)
     .slice(0, 4);
 }
 
 export function getConceptPath(sourceId: string, targetId: string) {
   if (sourceId === targetId) {
-    return [getNodeById(sourceId)].filter(Boolean) as KnowledgeNode[];
+    const single = getNodeById(sourceId);
+    return single ? [single] : [];
   }
 
   const queue: string[][] = [[sourceId]];
@@ -76,10 +93,70 @@ export function getConceptPath(sourceId: string, targetId: string) {
   return [];
 }
 
-export function getLearningPath(startId: string, targetId = "rag") {
-  const exact = getConceptPath(startId, targetId);
-  if (exact.length > 0) {
-    return exact;
+const difficultyRank: Record<KnowledgeNode["difficulty"], number> = {
+  starter: 0,
+  core: 1,
+  advanced: 2,
+  frontier: 3,
+};
+
+export function getLearningPath(startId: string, targetId?: string) {
+  if (targetId && targetId !== startId) {
+    const exact = getConceptPath(startId, targetId);
+    if (exact.length > 1) {
+      return exact;
+    }
   }
-  return [getNodeById(startId), ...getRecommendedNextNodes(startId)].filter(Boolean) as KnowledgeNode[];
+
+  const center = getNodeById(startId);
+  if (!center) {
+    return [];
+  }
+
+  const visited = new Set<string>([startId]);
+
+  // Walk up to 2 upstream prerequisite/foundational steps
+  const upstream: KnowledgeNode[] = [];
+  let cursor = center;
+  for (let step = 0; step < 2; step += 1) {
+    const candidates = (directNeighborsById.get(cursor.id) ?? []).filter(({ node, edge }) => {
+      if (visited.has(node.id)) return false;
+      if (edge.relation === "prerequisite" && edge.target === cursor.id) return true;
+      if ((edge.relation === "extends" || edge.relation === "applies") && edge.target === cursor.id) return true;
+      return difficultyRank[node.difficulty] < difficultyRank[cursor.difficulty] && edge.weight >= 0.72;
+    });
+    const best = candidates[0]?.node;
+    if (!best) break;
+    visited.add(best.id);
+    upstream.unshift(best);
+    cursor = best;
+  }
+
+  // Walk up to 3 downstream extension/application/evaluation steps
+  const downstream: KnowledgeNode[] = [];
+  cursor = center;
+  for (let step = 0; step < 3; step += 1) {
+    const candidates = (directNeighborsById.get(cursor.id) ?? []).filter(({ node, edge }) => {
+      if (visited.has(node.id)) return false;
+      if (
+        (edge.relation === "prerequisite" || edge.relation === "extends" || edge.relation === "applies" || edge.relation === "tooling" || edge.relation === "evaluates") &&
+        edge.source === cursor.id
+      ) {
+        return true;
+      }
+      return difficultyRank[node.difficulty] >= difficultyRank[cursor.difficulty] && edge.weight >= 0.7;
+    });
+    const best = candidates[0]?.node;
+    if (!best) break;
+    visited.add(best.id);
+    downstream.push(best);
+    cursor = best;
+  }
+
+  const combined = [...upstream, center, ...downstream];
+  if (combined.length > 1) {
+    return combined;
+  }
+
+  return [center, ...getRecommendedNextNodes(startId).filter((node) => !visited.has(node.id))];
 }

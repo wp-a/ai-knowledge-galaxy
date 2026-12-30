@@ -1,4 +1,5 @@
 import type { Difficulty, KnowledgeNode, LearningResource, ResourceQualityTier, ResourceType } from "@/lib/graph/schema";
+import { curatedNodeLearning, curatedResourceOverrides, featuredResourceNotes } from "./ai-knowledge.curations";
 
 type NodeSeed = {
   id: string;
@@ -1664,6 +1665,7 @@ function qualityFor(
     "scikit-learn",
     "Sentence Transformers",
     "Stable-Baselines3",
+    "The Turing Way",
     "TransformerLens",
     "Weights & Biases",
   ]);
@@ -1726,14 +1728,30 @@ function qualityFor(
 }
 
 function resourcesFor(seed: NodeSeed): LearningResource[] {
-  const library = seed.resources ?? nodeResourceOverrides[seed.id] ?? sourceLibrary[clusterSourceKey[seed.cluster] ?? "foundations"];
-  return library.map((resource, index) => ({
-    ...resource,
-    ...qualityFor(resource),
-    id: `${seed.id}-${kebab(resource.source)}-${index + 1}`,
-    difficulty: seed.difficulty,
-    topics: resource.topics ?? [seed.cluster, seed.id],
-  }));
+  const library =
+    seed.resources ??
+    curatedResourceOverrides[seed.id] ??
+    nodeResourceOverrides[seed.id] ??
+    sourceLibrary[clusterSourceKey[seed.cluster] ?? "foundations"];
+  const featuredConfig = featuredResourceNotes[seed.id];
+
+  return library.map((resource, index) => {
+    const isCuratedFeatured = Boolean(!resource.featured && featuredConfig && resource.url === featuredConfig.url);
+
+    return {
+      ...resource,
+      ...(isCuratedFeatured
+        ? {
+            featured: true,
+            editorialNote: resource.editorialNote ?? featuredConfig?.editorialNote,
+          }
+        : {}),
+      ...qualityFor(resource),
+      id: `${seed.id}-${kebab(resource.source)}-${index + 1}`,
+      difficulty: seed.difficulty,
+      topics: resource.topics ?? [seed.cluster, seed.id],
+    };
+  });
 }
 
 const seeds: NodeSeed[] = [
@@ -3068,7 +3086,7 @@ const seeds: NodeSeed[] = [
       },
       {
         title: "SGLang Documentation",
-        url: "https://docs.sglang.io/",
+        url: "https://docs.sglang.ai/",
         type: "docs",
         source: "SGLang",
         language: "en",
@@ -3160,7 +3178,7 @@ const seeds: NodeSeed[] = [
     resources: [
       {
         title: "SGLang Documentation",
-        url: "https://docs.sglang.io/",
+        url: "https://docs.sglang.ai/",
         type: "docs",
         source: "SGLang",
         language: "en",
@@ -3419,16 +3437,20 @@ const seeds: NodeSeed[] = [
   },
 ];
 
-export const nodes: KnowledgeNode[] = seeds.map((seed) => ({
-  ...seed,
-  type: seed.type ?? "concept",
-  aliases: seed.aliases ?? [],
-  slug: seed.id,
-  prerequisites: seed.prerequisites ?? [],
-  outcomes: seed.outcomes ?? [
-    `Explain the purpose of ${seed.title}.`,
-    `Connect ${seed.title} to two neighboring AI concepts.`,
-  ],
-  practice: seed.practice ?? `Write a short note explaining how ${seed.title} changes a real AI application design.`,
-  resources: resourcesFor(seed),
-}));
+export const nodes: KnowledgeNode[] = seeds.map((seed) => {
+  const curated = curatedNodeLearning[seed.id];
+
+  return {
+    ...seed,
+    type: seed.type ?? "concept",
+    aliases: seed.aliases ?? [],
+    slug: seed.id,
+    prerequisites: seed.prerequisites ?? [],
+    outcomes: seed.outcomes ?? curated?.outcomes ?? [
+      `Explain the purpose of ${seed.title}.`,
+      `Connect ${seed.title} to two neighboring AI concepts.`,
+    ],
+    practice: seed.practice ?? curated?.practice ?? `Write a short note explaining how ${seed.title} changes a real AI application design.`,
+    resources: resourcesFor(seed),
+  };
+});

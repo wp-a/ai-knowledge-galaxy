@@ -10,6 +10,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
   },
   resolve: {
+    dedupe: ["three"],
     alias: {
       "@": new URL(".", import.meta.url).pathname,
     },

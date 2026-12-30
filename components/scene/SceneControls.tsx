@@ -1,6 +1,6 @@
 "use client";
 
-import { Crosshair, Expand, Map, Minimize2, RotateCcw } from "lucide-react";
+import { Crosshair, Expand, Map, Minimize2, RotateCcw, Route } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Slider } from "@/components/ui/Slider";
@@ -17,6 +17,8 @@ export function SceneControls() {
   const setLabelDensity = useGraphStore((state) => state.setLabelDensity);
   const cameraMode = useGraphStore((state) => state.cameraMode);
   const setCameraMode = useGraphStore((state) => state.setCameraMode);
+  const viewMode = useGraphStore((state) => state.viewMode);
+  const setViewMode = useGraphStore((state) => state.setViewMode);
   const minimapOpen = useGraphStore((state) => state.minimapOpen);
   const toggleMinimap = useGraphStore((state) => state.toggleMinimap);
   const immersiveMode = useGraphStore((state) => state.immersiveMode);
@@ -27,16 +29,26 @@ export function SceneControls() {
   const text = t(locale);
 
   return (
-    <div data-testid="control-dock" className="premium-panel observatory-control-dock flex w-full items-center justify-center gap-3 p-2 max-sm:gap-1.5 max-sm:p-1.5">
+    <div
+      data-testid="control-dock"
+      className="premium-panel observatory-control-dock flex max-w-full items-center justify-center gap-3 overflow-x-auto p-2 max-lg:justify-start max-sm:gap-1.5 max-sm:p-1.5"
+    >
       <IconButton
         label={immersiveMode ? text.exitImmersive : text.enterImmersive}
         icon={immersiveMode ? <Minimize2 className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
         pressed={immersiveMode}
         onClick={toggleImmersiveMode}
-        className="sm:hidden"
+        className="shrink-0 sm:hidden"
+      />
+      <IconButton
+        label={viewMode === "path" ? text.universe : text.path}
+        icon={<Route className="h-4 w-4" />}
+        pressed={viewMode === "path"}
+        onClick={() => setViewMode(viewMode === "path" ? "universe" : "path")}
+        className="shrink-0 lg:hidden"
       />
       {!immersiveMode && (
-        <>
+        <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
           <Slider label={text.relation} min={0.2} max={0.95} step={0.01} value={minEdgeWeight} onChange={setMinEdgeWeight} />
           <SegmentedControl
             label={text.depth}
@@ -66,11 +78,11 @@ export function SceneControls() {
             ]}
             onChange={setCameraMode}
           />
-        </>
+        </div>
       )}
-      <IconButton label={text.toggleMinimap} icon={<Map className="h-4 w-4" />} pressed={minimapOpen} onClick={toggleMinimap} />
-      <IconButton label={text.resetCamera} icon={<RotateCcw className="h-4 w-4" />} onClick={clearFocus} />
-      <IconButton label={text.focusRag} icon={<Crosshair className="h-4 w-4" />} onClick={() => selectNode("rag")} />
+      <IconButton label={text.toggleMinimap} icon={<Map className="h-4 w-4" />} pressed={minimapOpen} onClick={toggleMinimap} className="shrink-0 max-sm:hidden" />
+      <IconButton label={text.resetCamera} icon={<RotateCcw className="h-4 w-4" />} onClick={clearFocus} className="shrink-0" />
+      <IconButton label={text.focusRag} icon={<Crosshair className="h-4 w-4" />} onClick={() => selectNode("rag")} className="shrink-0" />
     </div>
   );
 }

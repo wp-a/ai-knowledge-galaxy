@@ -19,7 +19,7 @@ export function LanguageToggle() {
         value={locale}
         labelClassName="max-lg:sr-only"
         groupClassName="max-lg:rounded-[8px]"
-        buttonClassName="max-lg:h-9 max-lg:min-w-10 max-lg:px-2 max-lg:text-xs"
+        buttonClassName="max-lg:h-10 max-sm:h-11 max-lg:min-w-11 max-lg:px-2.5 max-lg:text-xs"
         options={[
           { value: "en" as Locale, label: text.english },
           { value: "zh" as Locale, label: text.chinese },

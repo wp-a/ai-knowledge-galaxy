@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { useEffect, useState } from "react";
 
 gsap.registerPlugin(useGSAP);
 
@@ -17,6 +18,23 @@ export function shouldAnimate() {
   }
 
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function useShouldAnimate() {
+  const [animate, setAnimate] = useState(() => shouldAnimate());
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setAnimate(shouldAnimate());
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  return animate;
 }
 
 export const uiMotion = {

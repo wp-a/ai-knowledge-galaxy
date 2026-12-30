@@ -1,9 +1,9 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { shouldAnimate } from "@/lib/animation/gsap";
+import { useShouldAnimate } from "@/lib/animation/gsap";
 
 function random(seed: number) {
   let state = seed;
@@ -66,9 +66,16 @@ export function NebulaField() {
   const group = useRef<THREE.Group>(null);
   const denseMaterial = useRef<THREE.ShaderMaterial>(null);
   const dustMaterial = useRef<THREE.ShaderMaterial>(null);
-  const animate = useMemo(() => shouldAnimate(), []);
-  const denseGeometry = useMemo(() => buildNebulaLayer(4600, 42, 98, 0.44), []);
-  const dustGeometry = useMemo(() => buildNebulaLayer(1500, 180, 128, 0.55), []);
+  const animate = useShouldAnimate();
+  const denseGeometry = useMemo(() => buildNebulaLayer(4200, 42, 98, 0.44), []);
+  const dustGeometry = useMemo(() => buildNebulaLayer(1350, 180, 128, 0.55), []);
+
+  useEffect(() => {
+    return () => {
+      denseGeometry.dispose();
+      dustGeometry.dispose();
+    };
+  }, [denseGeometry, dustGeometry]);
   const shader = useMemo(
     () => ({
       vertexShader: `
