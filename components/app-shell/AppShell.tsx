@@ -104,7 +104,7 @@ export function AppShell() {
             type="button"
             aria-pressed={viewMode === "path"}
             className={cn(
-              "ml-auto hidden h-9 items-center gap-2 rounded-[8px] border border-[var(--line)] bg-white/[0.03] px-3 text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.05] hover:text-[var(--text)] lg:inline-flex",
+              "ml-auto hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] border border-[var(--line)] bg-white/[0.03] px-3 text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.05] hover:text-[var(--text)] lg:inline-flex",
               viewMode === "path" && "border-[var(--accent)]/45 bg-[var(--accent)]/10 text-[var(--text)]",
             )}
             onClick={() => setViewMode(viewMode === "path" ? "universe" : "path")}
@@ -117,7 +117,7 @@ export function AppShell() {
             aria-label={immersiveMode ? text.exitImmersive : text.enterImmersive}
             aria-pressed={immersiveMode}
             className={cn(
-              "hidden h-9 items-center gap-2 rounded-[8px] border border-[var(--line)] bg-white/[0.03] px-3 text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.05] hover:text-[var(--text)] max-lg:ml-auto sm:inline-flex",
+              "hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] border border-[var(--line)] bg-white/[0.03] px-3 text-xs text-[var(--muted)] transition duration-200 hover:border-[var(--line-strong)] hover:bg-white/[0.05] hover:text-[var(--text)] max-lg:ml-auto sm:inline-flex",
               immersiveMode && "border-[var(--accent)]/38 bg-[var(--accent)]/9 text-[var(--text)]",
             )}
             onClick={toggleImmersiveMode}
@@ -142,7 +142,7 @@ export function AppShell() {
             <nav
               data-testid="learning-path-banner"
               aria-label={text.learningPath}
-              className="premium-panel-subtle pointer-events-auto absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto px-3 py-1.5 text-xs"
+              className="premium-panel-subtle no-scrollbar pointer-events-auto absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto px-3 py-1.5 text-xs"
             >
               <span className="text-micro mr-1 shrink-0 text-[var(--accent)]">{text.activeRoute}</span>
               {learningPath.map((step, index) => {

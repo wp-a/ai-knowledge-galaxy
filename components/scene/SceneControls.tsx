@@ -31,7 +31,7 @@ export function SceneControls() {
   return (
     <div
       data-testid="control-dock"
-      className="premium-panel observatory-control-dock flex max-w-full items-center justify-center gap-3 overflow-x-auto p-2 max-lg:justify-start max-sm:gap-1.5 max-sm:p-1.5"
+      className="premium-panel observatory-control-dock no-scrollbar flex max-w-full items-center justify-center gap-x-3 gap-y-2 overflow-x-auto p-2 sm:flex-wrap max-sm:justify-start max-sm:gap-1.5 max-sm:p-1.5"
     >
       <IconButton
         label={immersiveMode ? text.exitImmersive : text.enterImmersive}
@@ -48,7 +48,7 @@ export function SceneControls() {
         className="shrink-0 lg:hidden"
       />
       {!immersiveMode && (
-        <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
+        <div className="flex shrink-0 items-center gap-x-3 gap-y-2 sm:flex-wrap sm:justify-center max-sm:gap-2">
           <Slider label={text.relation} min={0.2} max={0.95} step={0.01} value={minEdgeWeight} onChange={setMinEdgeWeight} />
           <SegmentedControl
             label={text.depth}
