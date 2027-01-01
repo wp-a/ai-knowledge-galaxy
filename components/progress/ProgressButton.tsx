@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Check, CheckCircle2, CircleDot, Link2 } from "lucide-react";
+import { Bookmark, Check, CheckCircle2, Circle, Link2 } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils/cn";
@@ -9,10 +9,9 @@ import { useProgressStore } from "@/stores/progressStore";
 
 type ProgressButtonProps = {
   nodeId: string;
-  compact?: boolean;
 };
 
-export function ProgressButton({ nodeId, compact = false }: ProgressButtonProps) {
+export function ProgressButton({ nodeId }: ProgressButtonProps) {
   const bookmarked = useProgressStore((state) => state.bookmarkedNodeIds.includes(nodeId));
   const toggleBookmark = useProgressStore((state) => state.toggleNodeBookmark);
   const status = useProgressStore((state) => state.nodeStatus[nodeId] ?? "not-started");
@@ -33,50 +32,55 @@ export function ProgressButton({ nodeId, compact = false }: ProgressButtonProps)
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Clipboard API may be unavailable in insecure contexts
+      // Ignore clipboard failures in restricted environments
     }
   };
 
   return (
-    <div className={cn("flex shrink-0 flex-wrap items-center gap-1.5", compact && "w-full justify-between border-b border-[var(--line)] px-4 py-2.5")}>
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          aria-pressed={bookmarked}
-          className={cn(
-            "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-white/10 bg-white/[0.04] px-2.5 text-xs text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--text)]",
-            bookmarked && "border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--accent)]",
-          )}
-          onClick={() => toggleBookmark(nodeId)}
-        >
-          <Bookmark className="h-3.5 w-3.5" />
-          {text.save}
-        </button>
-        <button
-          type="button"
-          className={cn(
-            "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-white/10 bg-white/[0.04] px-2.5 text-xs text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--text)]",
-            status === "done" && "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
-            status === "learning" && "border-amber-400/40 bg-amber-400/10 text-amber-200",
-          )}
-          onClick={() => setStatus(nodeId, nextStatus)}
-        >
-          {status === "done" ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> : <CircleDot className="h-3.5 w-3.5" />}
-          {statusLabel}
-        </button>
-      </div>
+    <div className="inline-flex flex-wrap items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => setStatus(nodeId, nextStatus)}
+        className={cn(
+          "inline-flex h-7.5 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition active:scale-[0.97]",
+          status === "done" && "bg-emerald-600/12 text-emerald-700 dark:bg-emerald-500/16 dark:text-emerald-300",
+          status === "learning" && "bg-amber-600/12 text-amber-700 dark:bg-amber-500/16 dark:text-amber-300",
+          status === "not-started" && "bg-[var(--bg-subtle)] text-[var(--text)] hover:bg-[var(--bg-muted)]",
+        )}
+      >
+        {status === "done" ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3 w-3 opacity-60" />}
+        {statusLabel}
+      </button>
+
+      <button
+        type="button"
+        aria-pressed={bookmarked}
+        onClick={() => toggleBookmark(nodeId)}
+        className={cn(
+          "inline-flex h-7.5 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition active:scale-[0.97]",
+          bookmarked
+            ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+            : "text-[var(--muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text)]",
+        )}
+      >
+        <Bookmark className={cn("h-3.5 w-3.5", bookmarked && "fill-current")} />
+        {bookmarked ? text.saved : text.save}
+      </button>
+
       <button
         type="button"
         aria-label={copied ? text.linkCopied : text.shareLink}
         title={copied ? text.linkCopied : text.shareLink}
-        className={cn(
-          "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-white/10 bg-white/[0.04] px-2.5 text-xs text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--text)]",
-          copied && "border-[var(--accent)]/50 text-[var(--accent)]",
-        )}
         onClick={handleCopyLink}
+        className={cn(
+          "inline-flex h-7.5 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition active:scale-[0.97]",
+          copied
+            ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+            : "text-[var(--muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text)]",
+        )}
       >
         {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-        {compact && <span>{copied ? text.linkCopied : text.shareLink}</span>}
+        <span>{copied ? text.linkCopied : text.shareLink}</span>
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, BookOpen, Clock3 } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import type { LearningResource } from "@/lib/graph/schema";
 import { localizedResourceType, t } from "@/lib/i18n/dictionary";
 import { localizedResource } from "@/lib/i18n/knowledge";
@@ -18,49 +18,57 @@ export function FeaturedReading({ resources, nodeTitle }: FeaturedReadingProps) 
 
   if (!featured.length) {
     return (
-      <div className="observatory-empty" data-testid="featured-reading-empty">
-        <BookOpen className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+      <div
+        data-testid="featured-reading-empty"
+        className="grid min-h-[160px] place-items-center content-center gap-2 rounded-xl bg-[var(--bg-subtle)]/55 p-6 text-center text-xs text-[var(--muted)]"
+      >
+        <BookOpen className="h-5 w-5 text-[var(--muted-2)]" aria-hidden="true" />
         <p>{text.noFeaturedReading}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      {featured.map((resource, index) => {
+    <div className="space-y-5">
+      {featured.map((resource) => {
         const displayResource = localizedResource(resource, locale, nodeTitle);
 
         return (
-          <article key={resource.id} className="featured-reading-card">
-            <div className="featured-reading-kicker">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <span>{displayResource.source}</span>
-            </div>
-            <div className="featured-reading-meta">
+          <article
+            key={resource.id}
+            className="rounded-xl bg-[var(--bg-subtle)]/65 p-5 shadow-[var(--shadow-card)]"
+          >
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted-2)]">
+              <span className="font-semibold text-[var(--accent)]">{displayResource.source}</span>
+              <span className="opacity-35">·</span>
               <span>{localizedResourceType(resource.type, locale)}</span>
               {resource.estimatedMinutes && (
-                <span className="inline-flex items-center gap-1">
-                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {text.minutes(resource.estimatedMinutes)}
-                </span>
+                <>
+                  <span className="opacity-35">·</span>
+                  <span className="font-mono tabular-nums">{text.minutes(resource.estimatedMinutes)}</span>
+                </>
               )}
             </div>
+
             <a
-              className="featured-reading-link"
+              className="group mt-2.5 block"
               href={displayResource.url}
               target="_blank"
               rel="noreferrer"
               aria-label={displayResource.title}
             >
-              <h3 className="featured-reading-title">{displayResource.title}</h3>
-              <span className="featured-reading-action" aria-hidden="true">
+              <h3 className="font-editorial text-[19px] font-medium leading-[1.3] text-[var(--text)] transition group-hover:text-[var(--accent)]">
+                {displayResource.title}
+              </h3>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)]">
                 {text.readArticle}
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
             </a>
-            <p className="featured-reading-note">
+
+            <blockquote className="mt-4 border-l-2 border-[var(--accent)] pl-3.5 text-[13px] leading-[1.7] text-[var(--muted)]">
               {displayResource.editorialNote ?? displayResource.why}
-            </p>
+            </blockquote>
           </article>
         );
       })}

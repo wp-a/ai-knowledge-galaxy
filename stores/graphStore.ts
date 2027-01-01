@@ -1,73 +1,52 @@
 "use client";
 
 import { create } from "zustand";
+import type { TrackId } from "@/lib/graph/tracks";
 
-export type ViewMode = "universe" | "path";
-export type CameraMode = "orbit" | "fly";
-export type LabelDensity = "quiet" | "balanced" | "dense";
+export type CanvasMode = "roadmap" | "atlas" | "library";
 export type ProgressFilter = "all" | "saved" | "learning" | "done";
 
 type GraphState = {
   selectedNodeId: string | null;
   hoveredNodeId: string | null;
   searchQuery: string;
+  activeTrackId: TrackId;
+  canvasMode: CanvasMode;
   activeClusters: string[];
   focusedCluster: string | null;
-  focusVersion: number;
   activeDifficulties: string[];
   progressFilter: ProgressFilter;
-  minEdgeWeight: number;
-  neighborDepth: 1 | 2;
-  labelDensity: LabelDensity;
-  viewMode: ViewMode;
-  cameraMode: CameraMode;
-  minimapOpen: boolean;
-  leftPanelOpen: boolean;
-  rightPanelOpen: boolean;
-  immersiveMode: boolean;
+  zoomLevel: number;
   highlightedResourceId: string | null;
   selectNode: (id: string | null, resourceId?: string | null) => void;
   hoverNode: (id: string | null) => void;
   clearFocus: () => void;
   setSearchQuery: (query: string) => void;
+  setActiveTrackId: (trackId: TrackId) => void;
+  setCanvasMode: (mode: CanvasMode) => void;
   toggleCluster: (cluster: string) => void;
-  focusCluster: (cluster: string, entryNodeId: string) => void;
+  focusCluster: (cluster: string, entryNodeId?: string) => void;
   toggleDifficulty: (difficulty: string) => void;
   setProgressFilter: (filter: ProgressFilter) => void;
-  setMinEdgeWeight: (weight: number) => void;
-  setNeighborDepth: (depth: 1 | 2) => void;
-  setLabelDensity: (density: LabelDensity) => void;
-  setViewMode: (mode: ViewMode) => void;
-  setCameraMode: (mode: CameraMode) => void;
-  toggleMinimap: () => void;
-  setLeftPanelOpen: (open: boolean) => void;
-  setRightPanelOpen: (open: boolean) => void;
-  toggleImmersiveMode: () => void;
+  setZoomLevel: (zoom: number) => void;
 };
 
 export const useGraphStore = create<GraphState>((set) => ({
-  selectedNodeId: "rag",
+  selectedNodeId: null,
   hoveredNodeId: null,
   searchQuery: "",
+  activeTrackId: "all",
+  canvasMode: "roadmap",
   activeClusters: [],
   focusedCluster: null,
-  focusVersion: 0,
   activeDifficulties: [],
   progressFilter: "all",
-  minEdgeWeight: 0.48,
-  neighborDepth: 1,
-  labelDensity: "quiet",
-  viewMode: "universe",
-  cameraMode: "orbit",
-  minimapOpen: false,
-  leftPanelOpen: true,
-  rightPanelOpen: true,
-  immersiveMode: true,
+  zoomLevel: 1,
   highlightedResourceId: null,
   selectNode: (id, resourceId = null) => set({ selectedNodeId: id, highlightedResourceId: resourceId }),
   hoverNode: (id) => set({ hoveredNodeId: id }),
   clearFocus: () =>
-    set((state) => ({
+    set({
       activeClusters: [],
       activeDifficulties: [],
       progressFilter: "all",
@@ -75,11 +54,18 @@ export const useGraphStore = create<GraphState>((set) => ({
       selectedNodeId: null,
       highlightedResourceId: null,
       hoveredNodeId: null,
-      focusVersion: state.focusVersion + 1,
-    })),
+    }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
+  setActiveTrackId: (activeTrackId) =>
+    set({
+      activeTrackId,
+      activeClusters: [],
+      focusedCluster: null,
+    }),
+  setCanvasMode: (canvasMode) => set({ canvasMode }),
   toggleCluster: (cluster) =>
     set((state) => ({
+      activeTrackId: "all",
       activeClusters: state.activeClusters.includes(cluster)
         ? state.activeClusters.filter((item) => item !== cluster)
         : [...state.activeClusters, cluster],
@@ -93,16 +79,15 @@ export const useGraphStore = create<GraphState>((set) => ({
           selectedNodeId: null,
           highlightedResourceId: null,
           hoveredNodeId: null,
-          focusVersion: state.focusVersion + 1,
         };
       }
 
       return {
+        activeTrackId: "all",
         activeClusters: [cluster],
         focusedCluster: cluster,
-        selectedNodeId: entryNodeId,
+        selectedNodeId: entryNodeId ?? state.selectedNodeId,
         highlightedResourceId: null,
-        focusVersion: state.focusVersion + 1,
       };
     }),
   toggleDifficulty: (difficulty) =>
@@ -115,13 +100,5 @@ export const useGraphStore = create<GraphState>((set) => ({
     set((state) => ({
       progressFilter: state.progressFilter === progressFilter ? "all" : progressFilter,
     })),
-  setMinEdgeWeight: (minEdgeWeight) => set({ minEdgeWeight }),
-  setNeighborDepth: (neighborDepth) => set({ neighborDepth }),
-  setLabelDensity: (labelDensity) => set({ labelDensity }),
-  setViewMode: (viewMode) => set({ viewMode }),
-  setCameraMode: (cameraMode) => set({ cameraMode }),
-  toggleMinimap: () => set((state) => ({ minimapOpen: !state.minimapOpen })),
-  setLeftPanelOpen: (leftPanelOpen) => set({ leftPanelOpen }),
-  setRightPanelOpen: (rightPanelOpen) => set({ rightPanelOpen }),
-  toggleImmersiveMode: () => set((state) => ({ immersiveMode: !state.immersiveMode })),
+  setZoomLevel: (zoomLevel) => set({ zoomLevel: Math.min(1.2, Math.max(0.8, Number(zoomLevel.toFixed(2)))) }),
 }));

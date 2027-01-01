@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
@@ -13,14 +13,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const removeExtensionInjectedAttributes = `
+const newsreader = Newsreader({
+  variable: "--font-editorial",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+});
+
+const initDocumentScript = `
 document.documentElement.removeAttribute("trancy-version");
 document.documentElement.removeAttribute("data-trancy-version");
+try {
+  const raw = localStorage.getItem("ai-knowledge-galaxy-theme-v1");
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    const theme = parsed && parsed.state && parsed.state.theme;
+    if (theme === "dark" || theme === "light") {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+    }
+  }
+} catch (_) {}
 `;
 
 export const metadata: Metadata = {
-  title: "AI Knowledge Galaxy",
-  description: "A 3D AI learning galaxy with curated resources for every concept.",
+  title: "AI Knowledge Atlas · Interactive AI Engineering Roadmap",
+  description: "Structured AI engineering skill tree, career learning tracks, and bilingual deep-dive guides across 140 core concepts.",
   other: {
     google: "notranslate",
   },
@@ -34,13 +52,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="light"
       translate="no"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
-      <body className="min-h-full overflow-hidden bg-[var(--bg)] text-[var(--text)]">
+      <body className="h-full overflow-hidden bg-[var(--bg)] text-[var(--text)]">
         <Script id="remove-extension-injected-attributes" strategy="beforeInteractive">
-          {removeExtensionInjectedAttributes}
+          {initDocumentScript}
         </Script>
         {children}
       </body>

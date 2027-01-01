@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { gsap, shouldAnimate, uiMotion, useGSAP } from "@/lib/animation/gsap";
 import { t } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils/cn";
 import { useLocaleStore } from "@/stores/localeStore";
@@ -13,15 +12,13 @@ type ObservatoryTabsProps = {
   reading: React.ReactNode;
   path: React.ReactNode;
   className?: string;
-  compact?: boolean;
 };
 
-export function ObservatoryTabs({ overview, reading, path, className, compact = false }: ObservatoryTabsProps) {
+export function ObservatoryTabs({ overview, reading, path, className }: ObservatoryTabsProps) {
   const locale = useLocaleStore((state) => state.locale);
   const text = t(locale);
   const [activeTab, setActiveTab] = useState<ObservatoryTab>("overview");
   const [direction, setDirection] = useState<"idle" | "forward" | "backward">("idle");
-  const panelRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const id = useId();
 
@@ -42,60 +39,71 @@ export function ObservatoryTabs({ overview, reading, path, className, compact = 
     }
   };
 
-  useGSAP(
-    () => {
-      if (!panelRef.current || !shouldAnimate()) return;
-      const offset = direction === "backward" ? -12 : direction === "forward" ? 12 : 0;
-      gsap.fromTo(panelRef.current, { autoAlpha: 0, x: offset }, { autoAlpha: 1, x: 0, duration: uiMotion.enter, ease: uiMotion.ease });
-    },
-    { scope: panelRef, dependencies: [activeTab, direction, locale], revertOnUpdate: true },
-  );
-
   return (
-    <div className={cn("observatory-tabs", compact && "observatory-tabs--compact", className)}>
-      <div className="observatory-tablist" role="tablist" aria-label={text.learningDetails}>
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            ref={(element) => {
-              tabRefs.current[index] = element;
-            }}
-            id={`${id}-${tab.id}-tab`}
-            type="button"
-            role="tab"
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            aria-selected={activeTab === tab.id}
-            aria-controls={`${id}-${tab.id}-panel`}
-            className={cn("observatory-tab", activeTab === tab.id && "is-active")}
-            onClick={() => activateIndex(index)}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowRight") {
-                event.preventDefault();
-                activateIndex(index + 1, true);
-              } else if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                activateIndex(index - 1, true);
-              } else if (event.key === "Home") {
-                event.preventDefault();
-                activateIndex(0, true);
-              } else if (event.key === "End") {
-                event.preventDefault();
-                activateIndex(tabs.length - 1, true);
-              }
-            }}
-          >
-            <span className="observatory-tab-index" aria-hidden="true">0{index + 1}</span>
-            {tab.label}
-          </button>
-        ))}
+    <div className={cn("flex min-h-0 flex-col", className)}>
+      {/* Vercel / Linear Razor-Thin Underline Tabs */}
+      <div className="shrink-0 border-b border-[var(--line)] bg-[var(--bg-elevated)] px-6 sm:px-7">
+        <div
+          role="tablist"
+          aria-label={text.learningDetails}
+          className="flex items-center gap-6"
+        >
+          {tabs.map((tab, index) => {
+            const isSelected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(element) => {
+                  tabRefs.current[index] = element;
+                }}
+                id={`${id}-${tab.id}-tab`}
+                type="button"
+                role="tab"
+                tabIndex={isSelected ? 0 : -1}
+                aria-selected={isSelected}
+                aria-controls={`${id}-${tab.id}-panel`}
+                onClick={() => activateIndex(index)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    activateIndex(index + 1, true);
+                  } else if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    activateIndex(index - 1, true);
+                  } else if (event.key === "Home") {
+                    event.preventDefault();
+                    activateIndex(0, true);
+                  } else if (event.key === "End") {
+                    event.preventDefault();
+                    activateIndex(tabs.length - 1, true);
+                  }
+                }}
+                className={cn(
+                  "relative flex h-10 items-center text-[12.5px] whitespace-nowrap transition-colors",
+                  isSelected
+                    ? "font-semibold text-[var(--text)]"
+                    : "font-medium text-[var(--muted)] hover:text-[var(--text)]",
+                )}
+              >
+                {tab.label}
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] rounded-full bg-[var(--text)]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
+
       <div
-        ref={panelRef}
         id={`${id}-${active.id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-${active.id}-tab`}
         data-direction={direction}
-        className="observatory-tabpanel"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-7"
       >
         {active.content}
       </div>

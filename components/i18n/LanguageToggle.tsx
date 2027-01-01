@@ -1,9 +1,8 @@
 "use client";
 
-import { Languages } from "lucide-react";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { t } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/types";
+import { cn } from "@/lib/utils/cn";
 import { useLocaleStore } from "@/stores/localeStore";
 
 export function LanguageToggle() {
@@ -11,21 +10,32 @@ export function LanguageToggle() {
   const setLocale = useLocaleStore((state) => state.setLocale);
   const text = t(locale);
 
+  const options: Array<{ value: Locale; label: string }> = [
+    { value: "en", label: text.english },
+    { value: "zh", label: text.chinese },
+  ];
+
   return (
-    <div className="flex shrink-0 items-center gap-2 max-lg:gap-0">
-      <Languages className="h-4 w-4 text-[var(--muted)] max-lg:hidden" />
-      <SegmentedControl
-        label={text.language}
-        value={locale}
-        labelClassName="max-lg:sr-only"
-        groupClassName="max-lg:rounded-[8px]"
-        buttonClassName="max-lg:h-10 max-sm:h-11 max-lg:min-w-11 max-lg:px-2.5 max-lg:text-xs"
-        options={[
-          { value: "en" as Locale, label: text.english },
-          { value: "zh" as Locale, label: text.chinese },
-        ]}
-        onChange={setLocale}
-      />
+    <div role="group" aria-label={text.language} className="inline-flex h-8 shrink-0 items-center rounded-lg bg-[var(--bg-subtle)] p-0.5">
+      {options.map((option) => {
+        const active = locale === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => setLocale(option.value)}
+            className={cn(
+              "h-7 rounded-[6px] px-2 text-xs font-medium transition",
+              active
+                ? "bg-[var(--bg-elevated)] font-semibold text-[var(--text)] shadow-[var(--shadow-card)]"
+                : "text-[var(--muted)] hover:text-[var(--text)]",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
