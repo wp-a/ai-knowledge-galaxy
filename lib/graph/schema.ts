@@ -23,10 +23,14 @@ export const LearningResourceSchema = z.object({
   url: z.string().url(),
   type: ResourceTypeSchema,
   source: z.string().min(2),
+  authors: z.string().min(2).optional(),
+  venue: z.string().min(2).optional(),
+  year: z.number().int().min(1950).max(2027).optional(),
   language: z.enum(["en", "zh", "mixed"]),
   difficulty: DifficultySchema,
   estimatedMinutes: z.number().int().positive().optional(),
   why: z.string().min(12),
+  whyZh: z.string().min(8).optional(),
   qualityTier: ResourceQualityTierSchema,
   qualityScore: z.number().min(0).max(10),
   reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD review dates."),
@@ -34,6 +38,7 @@ export const LearningResourceSchema = z.object({
   topics: z.array(z.string().min(2)).min(1),
   featured: z.boolean().optional(),
   editorialNote: z.string().min(20).optional(),
+  editorialNoteZh: z.string().min(10).optional(),
 });
 
 export const NodeSchema = z
@@ -50,6 +55,9 @@ export const NodeSchema = z
     prerequisites: z.array(KebabIdSchema),
     outcomes: z.array(z.string().min(3)),
     practice: z.string().min(8),
+    keyMechanics: z.array(z.string().min(12)).optional(),
+    tradeoffs: z.string().min(16).optional(),
+    pitfalls: z.array(z.string().min(12)).optional(),
     resources: z.array(LearningResourceSchema),
     x: z.number().optional(),
     y: z.number().optional(),

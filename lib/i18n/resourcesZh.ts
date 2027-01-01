@@ -1,4 +1,7 @@
+import { frontierEditorialNoteZh, frontierResourceWhyZh } from "@/content/ai-knowledge.frontier";
+
 export const resourceWhyZh: Record<string, string> = {
+  ...frontierResourceWhyZh,
   "A structured path through linear algebra, calculus, PCA, and probability for ML.":
     "系统串联机器学习所需的线性代数、微积分、PCA 与概率统计基础。",
   "A canonical statistical learning text that covers supervised and unsupervised methods clearly.":
@@ -453,6 +456,7 @@ export const resourceWhyZh: Record<string, string> = {
 };
 
 export const editorialNoteZh: Record<string, string> = {
+  ...frontierEditorialNoteZh,
   "Read this for a concrete distributional comparison of SFT, RL, and distillation, including why on-policy data may preserve capabilities.":
     "推荐精读：从数据分布视角统一对比 SFT、在线 RL 与蒸馏，理解为什么在线策略采样有助于减少遗忘并保留通用能力。",
   "Start here to build durable intuition for generalization, bias-variance tradeoffs, and model validation before scaling to deep nets.":

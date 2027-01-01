@@ -160,3 +160,40 @@ export function getLearningPath(startId: string, targetId?: string) {
 
   return [center, ...getRecommendedNextNodes(startId).filter((node) => !visited.has(node.id))];
 }
+
+export type DirectionalRole = "upstream" | "downstream" | "peer";
+
+export type DirectionalConnection = {
+  node: KnowledgeNode;
+  edge: KnowledgeEdge;
+  role: DirectionalRole;
+};
+
+export function getDirectionalConnections(nodeId: string) {
+  const center = getNodeById(nodeId);
+  const direct = getNeighbors(nodeId, 1);
+  const upstream: DirectionalConnection[] = [];
+  const downstream: DirectionalConnection[] = [];
+  const peers: DirectionalConnection[] = [];
+
+  for (const { node, edge } of direct) {
+    if (edge.relation === "contrasts" || edge.relation === "similar") {
+      peers.push({ node, edge, role: "peer" });
+      continue;
+    }
+
+    const isExplicitPrereq = center?.prerequisites.includes(node.id) ?? false;
+    const isIncoming =
+      isExplicitPrereq ||
+      (edge.target === nodeId && (edge.relation === "prerequisite" || edge.relation === "applies" || edge.relation === "tooling")) ||
+      (edge.source === nodeId && edge.relation === "prerequisite" && difficultyRank[node.difficulty] < difficultyRank[center?.difficulty ?? "core"]);
+
+    if (isIncoming) {
+      upstream.push({ node, edge, role: "upstream" });
+    } else {
+      downstream.push({ node, edge, role: "downstream" });
+    }
+  }
+
+  return { upstream, downstream, peers };
+}

@@ -1,7 +1,11 @@
+import { frontierNodeSeeds } from "@/content/ai-knowledge.frontier";
+import { deepDives } from "@/content/deep-dives";
 import type { KnowledgeNode, LearningResource } from "@/lib/graph/schema";
 import type { Locale } from "@/lib/i18n/types";
 import { t } from "@/lib/i18n/dictionary";
 import { editorialNoteZh, resourceWhyZh } from "@/lib/i18n/resourcesZh";
+
+const frontierZhById = new Map(frontierNodeSeeds.map((seed) => [seed.id, seed.zh]));
 
 const clusterZh: Record<string, string> = {
   "AI Foundations": "人工智能基础",
@@ -572,7 +576,7 @@ const fallbackOutcomePattern = /^Explain the purpose of .+\.|^Connect .+ to two 
 const fallbackPracticePattern = /^Write a short note explaining how .+ changes a real AI application design\.$/;
 
 function zhTitle(node: KnowledgeNode) {
-  return titleZh[node.id] ?? node.title;
+  return frontierZhById.get(node.id)?.title ?? titleZh[node.id] ?? node.title;
 }
 
 export function localizedCluster(cluster: string, locale: Locale) {
@@ -584,6 +588,8 @@ export function localizedNode(node: KnowledgeNode, locale: Locale) {
     return node;
   }
 
+  const frontierZh = frontierZhById.get(node.id);
+  const deepDiveZh = deepDives[node.id]?.zh;
   const title = zhTitle(node);
   const cluster = localizedCluster(node.cluster, locale);
 
@@ -591,18 +597,27 @@ export function localizedNode(node: KnowledgeNode, locale: Locale) {
     ...node,
     title,
     cluster,
-    summary: summaryZh[node.id] ?? `${title} 是 ${cluster} 中的关键知识点，建议结合相邻节点和资料一起理解。`,
-    whyItMatters: whyZh[node.id] ?? `掌握 ${title} 能帮助你把模型原理、工程实现和真实应用连接起来。`,
+    summary: frontierZh?.summary ?? summaryZh[node.id] ?? `${title} 是 ${cluster} 中的关键知识点，建议结合相邻节点和资料一起理解。`,
+    whyItMatters: frontierZh?.whyItMatters ?? whyZh[node.id] ?? `掌握 ${title} 能帮助你把模型原理、工程实现和真实应用连接起来。`,
     outcomes:
+      frontierZh?.outcomes ??
       outcomesZh[node.id] ??
       (node.outcomes.every((outcome) => fallbackOutcomePattern.test(outcome))
         ? [`解释 ${title} 的核心作用。`, `把 ${title} 与两个相邻 AI 概念联系起来。`]
         : node.outcomes),
     practice:
+      frontierZh?.practice ??
       practiceZh[node.id] ??
       (fallbackPracticePattern.test(node.practice)
         ? `用自己的话写下 ${title} 如何影响一个真实 AI 应用的设计，并指出它和相邻知识点的关系。`
         : node.practice),
+    ...(deepDiveZh
+      ? {
+          keyMechanics: deepDiveZh.keyMechanics,
+          tradeoffs: deepDiveZh.tradeoffs,
+          pitfalls: deepDiveZh.pitfalls,
+        }
+      : {}),
   };
 }
 
@@ -612,11 +627,12 @@ export function localizedResource(resource: LearningResource, locale: Locale, no
   }
 
   const translatedWhy =
+    resource.whyZh ??
     resourceWhyZh[resource.why] ??
     (nodeTitle ? `围绕 ${nodeTitle} 的精选学习资料（${resource.source}），适合深入理解概念并结合实践巩固。` : t(locale).resourceWhyFallback);
   const translatedEditorialNote = resource.editorialNote
-    ? (editorialNoteZh[resource.editorialNote] ?? translatedWhy)
-    : undefined;
+    ? (resource.editorialNoteZh ?? editorialNoteZh[resource.editorialNote] ?? translatedWhy)
+    : resource.editorialNoteZh;
 
   return {
     ...resource,
@@ -632,7 +648,7 @@ export function localizedResource(resource: LearningResource, locale: Locale, no
 }
 
 export function localizedTitleForNodeId(nodeId: string, fallback: string, locale: Locale) {
-  return locale === "zh" ? titleZh[nodeId] ?? fallback : fallback;
+  return locale === "zh" ? frontierZhById.get(nodeId)?.title ?? titleZh[nodeId] ?? fallback : fallback;
 }
 
 export function localizedAliases(node: KnowledgeNode, locale: Locale) {

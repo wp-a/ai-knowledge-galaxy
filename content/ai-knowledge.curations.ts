@@ -161,7 +161,7 @@ export const curatedResourceOverrides: Record<string, CuratedResourceSeed[]> = {
       why: "Modern product-oriented coverage of evaluation, deployment, and the system around an LLM application.",
     },
     {
-      title: "Applying机器学习 / Applied ML Patterns",
+      title: "What I Love About Scrounging for Data",
       url: "https://eugeneyan.com/writing/what-i-love-about-scrounging-for-data/",
       type: "technical_blog",
       source: "Eugene Yan",

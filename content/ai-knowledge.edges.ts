@@ -1,7 +1,8 @@
 import type { KnowledgeEdge } from "@/lib/graph/schema";
+import { frontierManualEdges } from "./ai-knowledge.frontier";
 import { nodes } from "./ai-knowledge.nodes";
 
-const manualEdges: KnowledgeEdge[] = [
+const baseManualEdges: KnowledgeEdge[] = [
   ["machine-learning", "supervised-learning", "extends", 0.92, "Supervised learning is a core branch of machine learning."],
   ["machine-learning", "unsupervised-learning", "extends", 0.86, "Unsupervised learning complements labeled training."],
   ["linear-algebra", "embeddings", "prerequisite", 0.82, "Embeddings are vector representations grounded in linear algebra."],
@@ -117,6 +118,15 @@ const manualEdges: KnowledgeEdge[] = [
   weight,
   reason,
 })) as KnowledgeEdge[];
+
+const seenManualEdgeIds = new Set<string>();
+const manualEdges: KnowledgeEdge[] = [];
+for (const edge of [...baseManualEdges, ...frontierManualEdges]) {
+  if (!seenManualEdgeIds.has(edge.id)) {
+    seenManualEdgeIds.add(edge.id);
+    manualEdges.push(edge);
+  }
+}
 
 const clusterEdges: KnowledgeEdge[] = [];
 const byCluster = new Map<string, string[]>();

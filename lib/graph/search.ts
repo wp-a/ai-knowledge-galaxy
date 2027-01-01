@@ -49,11 +49,11 @@ function buildDocuments(locale: Locale): SearchDocument[] {
         return {
           nodeId: node.id,
           title: localizedResourceItem.title,
-          subtitle: `${localized.title} - ${localizedResourceItem.source}`,
+          subtitle: `${localized.title} - ${resource.venue ?? localizedResourceItem.source}${resource.year ? ` (${resource.year})` : ""}`,
           kind: "resource" as const,
           resourceId: resource.id,
           aliasList,
-          aliases,
+          aliases: `${aliases} ${resource.authors ?? ""} ${resource.venue ?? ""} ${resource.year ?? ""}`,
           summary: `${localizedResourceItem.why} ${localized.summary}`,
           cluster: localizedCluster(node.cluster, locale),
         };

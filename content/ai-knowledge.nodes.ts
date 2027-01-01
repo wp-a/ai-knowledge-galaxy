@@ -1,5 +1,8 @@
 import type { Difficulty, KnowledgeNode, LearningResource, ResourceQualityTier, ResourceType } from "@/lib/graph/schema";
 import { curatedNodeLearning, curatedResourceOverrides, featuredResourceNotes } from "./ai-knowledge.curations";
+import { frontierNodeSeeds } from "./ai-knowledge.frontier";
+import { deepDives } from "./deep-dives";
+import { canonicalResourcesByNodeId } from "./resources";
 
 type NodeSeed = {
   id: string;
@@ -1649,8 +1652,10 @@ function qualityFor(
     "EleutherAI",
     "Evidently AI",
     "FAISS",
+    "IBM Research",
     "KServe",
     "LangChain",
+    "Microsoft",
     "MLflow",
     "NIST",
     "NVIDIA",
@@ -1673,10 +1678,12 @@ function qualityFor(
     "Andrej Karpathy",
     "Chip Huyen",
     "Eugene Yan",
+    "Hamel Husain",
     "Harvard NLP",
     "Jake VanderPlas",
     "Jay Alammar",
     "Lilian Weng",
+    "Maarten Grootendorst",
     "Nicolas Rougier",
     "S. Keshav",
     "Simon Willison",
@@ -1727,6 +1734,25 @@ function qualityFor(
   };
 }
 
+function normalizeUrl(url: string) {
+  return url.trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function qualityReasonForCanonical(type: ResourceType, tier: ResourceQualityTier) {
+  if (type === "paper") {
+    return "Verified primary research paper with foundational or frontier technical impact.";
+  }
+  if (type === "official_course") {
+    return "Verified university or official AI lab course with durable curriculum coverage.";
+  }
+  if (type === "book" || type === "video") {
+    return "Canonical open textbook or authoritative lecture series with deep conceptual rigor.";
+  }
+  return tier === "S"
+    ? "Primary lab engineering post or visual publication with exceptional technical depth."
+    : "Curated practitioner essay selected for concrete production lessons and architecture clarity.";
+}
+
 function resourcesFor(seed: NodeSeed): LearningResource[] {
   const library =
     seed.resources ??
@@ -1735,7 +1761,7 @@ function resourcesFor(seed: NodeSeed): LearningResource[] {
     sourceLibrary[clusterSourceKey[seed.cluster] ?? "foundations"];
   const featuredConfig = featuredResourceNotes[seed.id];
 
-  return library.map((resource, index) => {
+  const baseResources: LearningResource[] = library.map((resource, index) => {
     const isCuratedFeatured = Boolean(!resource.featured && featuredConfig && resource.url === featuredConfig.url);
 
     return {
@@ -1752,6 +1778,47 @@ function resourcesFor(seed: NodeSeed): LearningResource[] {
       topics: resource.topics ?? [seed.cluster, seed.id],
     };
   });
+
+  const seenUrls = new Set(baseResources.map((item) => normalizeUrl(item.url)));
+  const extras = canonicalResourcesByNodeId.get(seed.id) ?? [];
+
+  for (const entry of extras) {
+    const key = normalizeUrl(entry.url);
+    if (seenUrls.has(key)) {
+      continue;
+    }
+    seenUrls.add(key);
+
+    const tier: ResourceQualityTier =
+      entry.qualityTier ??
+      (entry.type === "paper" || entry.type === "official_course" || entry.type === "book" || entry.type === "docs" ? "S" : "A");
+
+    baseResources.push({
+      id: `${seed.id}-${entry.id}`,
+      title: entry.title,
+      url: entry.url,
+      type: entry.type,
+      source: entry.source,
+      authors: entry.authors,
+      venue: entry.venue,
+      year: entry.year,
+      language: entry.language,
+      difficulty: entry.difficulty,
+      estimatedMinutes: entry.estimatedMinutes,
+      why: entry.why,
+      whyZh: entry.whyZh,
+      qualityTier: tier,
+      qualityScore: entry.qualityScore ?? (tier === "S" ? 9.2 : 8.9),
+      reviewedAt: "2026-12-30",
+      qualityReason: qualityReasonForCanonical(entry.type, tier),
+      topics: [seed.cluster, seed.id],
+      ...(entry.featured ? { featured: true } : {}),
+      ...(entry.editorialNote ? { editorialNote: entry.editorialNote } : {}),
+      ...(entry.editorialNoteZh ? { editorialNoteZh: entry.editorialNoteZh } : {}),
+    });
+  }
+
+  return baseResources;
 }
 
 const seeds: NodeSeed[] = [
@@ -3437,8 +3504,27 @@ const seeds: NodeSeed[] = [
   },
 ];
 
-export const nodes: KnowledgeNode[] = seeds.map((seed) => {
+const allSeeds: NodeSeed[] = [
+  ...seeds,
+  ...frontierNodeSeeds.map((seed) => ({
+    id: seed.id,
+    title: seed.title,
+    cluster: seed.cluster,
+    difficulty: seed.difficulty,
+    type: seed.type,
+    aliases: seed.aliases,
+    summary: seed.summary,
+    whyItMatters: seed.whyItMatters,
+    prerequisites: seed.prerequisites,
+    outcomes: seed.outcomes,
+    practice: seed.practice,
+    resources: seed.resources,
+  })),
+];
+
+export const nodes: KnowledgeNode[] = allSeeds.map((seed) => {
   const curated = curatedNodeLearning[seed.id];
+  const deepDiveEn = deepDives[seed.id]?.en;
 
   return {
     ...seed,
@@ -3451,6 +3537,13 @@ export const nodes: KnowledgeNode[] = seeds.map((seed) => {
       `Connect ${seed.title} to two neighboring AI concepts.`,
     ],
     practice: seed.practice ?? curated?.practice ?? `Write a short note explaining how ${seed.title} changes a real AI application design.`,
+    ...(deepDiveEn
+      ? {
+          keyMechanics: deepDiveEn.keyMechanics,
+          tradeoffs: deepDiveEn.tradeoffs,
+          pitfalls: deepDiveEn.pitfalls,
+        }
+      : {}),
     resources: resourcesFor(seed),
   };
 });
