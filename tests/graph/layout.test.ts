@@ -1,35 +1,46 @@
 import { describe, expect, it } from "vitest";
 import { nodes } from "@/content/ai-knowledge.nodes";
-import { createLayout3d } from "@/lib/graph/layout3d";
-import { projectToMiniMap } from "@/lib/graph/projection2d";
-import { getLearningPath } from "@/lib/graph/selectors";
-import { colorForCluster } from "@/lib/scene/colors";
+import { getDirectionalConnections, getLearningPath } from "@/lib/graph/selectors";
+import { ARCHITECTURAL_STAGES, getStageForCluster, LEARNING_TRACKS } from "@/lib/graph/tracks";
 
-describe("3d layout, palette, and paths", () => {
-  it("creates stable 3d coordinates for every node", () => {
-    const first = createLayout3d(nodes);
-    const second = createLayout3d(nodes);
+describe("architectural stages, career tracks, and directional lineage", () => {
+  it("maps every knowledge cluster and all 106 nodes into the 7 architectural stages without orphans", () => {
+    const coveredClusters = new Set(ARCHITECTURAL_STAGES.flatMap((stage) => stage.clusters));
+    const allNodeClusters = new Set(nodes.map((node) => node.cluster));
 
-    expect(first).toHaveLength(nodes.length);
-    expect(first[0]).toEqual(second[0]);
-    expect(first.every((node) => Number.isFinite(node.x) && Number.isFinite(node.y) && Number.isFinite(node.z))).toBe(true);
+    for (const cluster of allNodeClusters) {
+      expect(coveredClusters.has(cluster), `Cluster ${cluster} should belong to an architectural stage`).toBe(true);
+      expect(getStageForCluster(cluster).clusters).toContain(cluster);
+    }
+
+    const totalAssigned = ARCHITECTURAL_STAGES.reduce(
+      (sum, stage) => sum + nodes.filter((node) => stage.clusters.includes(node.cluster)).length,
+      0,
+    );
+    expect(totalAssigned).toBe(nodes.length);
   });
 
-  it("projects coordinates into minimap bounds", () => {
-    const projected = projectToMiniMap(createLayout3d(nodes), 240, 160);
+  it("validates that every career learning track references existing knowledge node ids", () => {
+    const validIds = new Set(nodes.map((node) => node.id));
 
-    expect(projected).toHaveLength(nodes.length);
-    expect(projected.every((point) => point.x >= 0 && point.x <= 240 && point.y >= 0 && point.y <= 160)).toBe(true);
+    for (const track of LEARNING_TRACKS) {
+      if (track.id === "all") continue;
+      const trackNodeIds = track.phases.flatMap((phase) => phase.nodeIds);
+      expect(trackNodeIds.length).toBeGreaterThanOrEqual(12);
+      for (const id of trackNodeIds) {
+        expect(validIds.has(id), `Track ${track.id} references unknown node ${id}`).toBe(true);
+      }
+    }
   });
 
-  it("assigns distinct colors across all 17 clusters", () => {
-    const clusters = Array.from(new Set(nodes.map((node) => node.cluster)));
-    const colors = new Set(clusters.map((cluster) => colorForCluster(cluster)));
+  it("separates upstream prerequisites from downstream extensions for core concepts", () => {
+    const ragConnections = getDirectionalConnections("rag");
 
-    expect(colors.size).toBe(clusters.length);
+    expect(ragConnections.upstream.map((item) => item.node.id)).toContain("retrieval");
+    expect(ragConnections.downstream.map((item) => item.node.id)).toContain("rag-evaluation");
   });
 
-  it("builds a multi-step learning path even for the default RAG node", () => {
+  it("builds a multi-step learning path for RAG", () => {
     const ragPath = getLearningPath("rag");
 
     expect(ragPath.length).toBeGreaterThanOrEqual(3);

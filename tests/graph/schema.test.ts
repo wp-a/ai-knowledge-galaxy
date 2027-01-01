@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EdgeSchema, LearningResourceSchema, NodeSchema, validateKnowledgeGraph } from "@/lib/graph/schema";
 import type { KnowledgeNode, LearningResource } from "@/lib/graph/schema";
 import { nodes } from "@/content/ai-knowledge.nodes";
+import { getLibraryStats } from "@/lib/graph/library";
+import { localizedNode } from "@/lib/i18n/knowledge";
 
 function resource(overrides: Partial<LearningResource> = {}): LearningResource {
   return {
@@ -266,5 +268,30 @@ describe("knowledge graph schema", () => {
 
     expect(genericOutcomes.map((node) => node.id)).toEqual([]);
     expect(genericPractices.map((node) => node.id)).toEqual([]);
+  });
+
+  it("equips all 140 concepts with complete bilingual core mechanics, tradeoffs, and production pitfalls", () => {
+    expect(nodes).toHaveLength(140);
+
+    for (const node of nodes) {
+      expect(node.keyMechanics?.length, `${node.id} EN keyMechanics`).toBe(3);
+      expect(node.tradeoffs?.length ?? 0, `${node.id} EN tradeoffs`).toBeGreaterThan(50);
+      expect(node.pitfalls?.length, `${node.id} EN pitfalls`).toBe(3);
+
+      const zh = localizedNode(node, "zh");
+      expect(zh.keyMechanics?.length, `${node.id} ZH keyMechanics`).toBe(3);
+      expect(zh.tradeoffs?.length ?? 0, `${node.id} ZH tradeoffs`).toBeGreaterThan(35);
+      expect(zh.pitfalls?.length, `${node.id} ZH pitfalls`).toBe(3);
+      expect(zh.keyMechanics?.[0]).not.toBe(node.keyMechanics?.[0]);
+    }
+  });
+
+  it("curates at least 100 unique verified papers, 100 unique blogs, and 50 courses/books in the canonical library", () => {
+    const stats = getLibraryStats();
+
+    expect(stats.paper).toBeGreaterThanOrEqual(100);
+    expect(stats.blog).toBeGreaterThanOrEqual(100);
+    expect(stats.course).toBeGreaterThanOrEqual(50);
+    expect(stats.total).toBeGreaterThanOrEqual(380);
   });
 });

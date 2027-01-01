@@ -1,14 +1,10 @@
 # Interaction Model
 
-The app opens directly into the 3D knowledge universe.
+The app opens into an editorial, dual-theme **AI Engineering Skill-Tree, Roadmap Canvas & Curated Research Library** combining warm-paper editorial readability with crisp Swiss structural precision.
 
-- Hover a point to preview the concept and reveal nearby context.
-- Click a point to lock focus, fly the camera to a readable distance, and open the inspector or immersive brief.
-- Press `⌘K` (`Ctrl+K`) or `/` from anywhere to focus search; use `↑`/`↓` and `Enter` to jump to concepts or curated resources.
-- Share or bookmark deep links via `?node=<id>` (and optional `?lang=zh|en`); browser history stays synchronized as you explore.
-- Filter by knowledge cluster, difficulty tier (`Starter`, `Core`, `Advanced`, `Frontier`), or personal learning status (`Saved`, `Learning`, `Done`).
-- Relation strength changes which ambient edges stay visible, batched into a single WebGL draw call.
-- Path mode illuminates an end-to-end prerequisite-to-application learning route in 3D, on the 2D minimap, and in the interactive route bar.
-- Bookmark and status controls (`Todo` → `Learning` → `Done`) persist locally and visually light up completed concepts in the 3D galaxy.
-
-The 2D minimap is an interactive SVG orientation aid synchronized with active filters and paths. The 3D scene remains the primary surface.
+- **7 Progressive Architecture Layers (`L01`–`L07`)**: All **140 concepts** flow top-to-bottom from *Math, ML & PyTorch Foundations* (`L01`) through *Deep Learning & Transformer Core* (`L02`), *Prompting & Vector Search* (`L03`), *RAG & AI Agents* (`L04`), *Post-Training & RL* (`L05`), *High-Throughput Inference & AI Systems* (`L06`), and *Evaluation, Safety, Multimodal & Research* (`L07`).
+- **8 Curated Career Learning Tracks**: Switch via the single-row editorial underline ribbon between the full 140-concept architecture and sequential step-by-step roadmaps (*RAG & LLM Apps*, *AI Agents & MCP*, *LLM Architecture*, *Post-Training & RL*, *Inference & Infra*, *Multimodal & Safety*, *ML Foundations*).
+- **Live Directional SVG Bezier Tracing**: Hovering or selecting any concept card illuminates smooth directional cubic-bezier curves beneath card faces distinguishing **Prerequisites** (blue), **Downstream Extensions/Applications** (emerald), and **Architectural Contrasts** (amber dashed).
+- **Golden-Ratio Study Studio & Editorial Handbook (`520px`)**: Clicking any concept auto-tucks the left navigator on standard desktop viewports (`< 1480px`) to give generous room to both the roadmap cards and the bilingual monograph drawer (*Why it matters*, *Core mechanics*, *Engineering tradeoffs*, *Production pitfalls*, *Learning outcomes*, *Hands-on practice*, category-filtered primary resources, featured editorial notes, and directional skill lineage).
+- **Three-Mode Workspace (`Roadmap` · `Directory` · `Library`)**: Switch seamlessly between the visual skill-tree canvas, the high-density scannable directory, and the dedicated **421-source Curated Library** (`123 Papers`, `110 Blogs`, `65 Courses & Books`, `123 Docs & Labs`) with instant search, tier/featured/saved/layer filters, and concept-to-handbook linking.
+- **Warm Paper & Obsidian Dual Themes + Local Mastery**: Toggle between warm-paper light mode and Linear-inspired obsidian dark mode, check off mastered concepts right on the cards, search with `⌘K` or `/`, and share `?node=<id>&lang=zh|en` deep links.
